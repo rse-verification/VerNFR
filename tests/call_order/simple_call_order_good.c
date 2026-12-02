@@ -4,6 +4,9 @@
    STDOPT: +"-nfr-ispec simple_call_order.is" +"-nfr-check-calls" +"-nfr-external-call-order" +"-nfr-no-call-order-wp" +"-nfr-call-order-print" +"-keep-unused-functions" +"all" +"-keep-unused-types"
 */
 
+/* Test: f_init establishes foo before bar, and later foo calls after bar do
+   not matter for the first-invocation order constraint. */
+
 #include "extern_defs.h"
 
 void f_init(void) {

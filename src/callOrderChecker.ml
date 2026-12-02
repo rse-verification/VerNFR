@@ -251,6 +251,9 @@ let assertion_name lhs rhs =
 let preservation_behavior_name =
   "nfr_call_order_preserves_ghosts"
 
+let havoc_state_name =
+  "__nfr_havoc_state"
+
 let rec assertion_names_of_property = function
   | Property.IPCodeAnnot
       { ica_ca =
@@ -386,18 +389,74 @@ class externalCallOrderChecker ispec = object (self)
     if ghost_vis <> [] then
       StringMap.iter add_contract callees
 
+  method private havoc_assignable_global ~loc vi =
+    if vi.vghost || Ast_types.is_const vi.vtype then None
+    else
+      let term = Cil.cvar_to_term ~loc vi in
+      Some (Logic_const.new_identified_term term, FromAny)
+
+  method private havoc_assigns file loc =
+    (* The harness represents the fact that other modules may run between two
+       entry-point invocations. The havoc helper is allowed to change ordinary
+       C globals, but not generated ghost globals: those remain controlled by
+       the call-order instrumentation. *)
+    List.filter_map
+      (function
+        | GVar (vi, _, _) | GVarDecl (vi, _) ->
+          self#havoc_assignable_global ~loc vi
+        | _ -> None)
+      file.globals
+
+  method private make_havoc_function file =
+    let loc = Fileloc.unknown in
+    let name = fresh_global_name file havoc_state_name 0 in
+    let typ = Cil_const.(mk_tfun voidType (Some []) false) in
+    let vi = Cil.makeGlobalVar ~loc name typ in
+    vi.vdefined <- false;
+    let behavior =
+      Cil.mk_behavior
+        ~assigns:(Writes (self#havoc_assigns file loc))
+        ()
+    in
+    let spec =
+      { (Cil.empty_funspec ()) with spec_behavior = [behavior] }
+    in
+    (* This declaration has no body on purpose: WP uses its assigns clause as a
+       precise frame and forgets the allowed globals at each harness gap. *)
+    Globals.Functions.add (Declaration (spec, vi, Some [], loc));
+    insert_global_before_code file (GFunDecl (Cil.empty_funspec (), vi, loc));
+    Ast.mark_as_grown ();
+    vi
+
   method private harness_call_stmt loc decl =
     let callee_vi = self#vi_from_ispec_decl decl in
     Cil.mkStmtOneInstr (Call (None, Var callee_vi, [], loc))
 
-  method private make_harness_function file index schedule =
+  method private havoc_call_stmt loc havoc_vi =
+    Cil.mkStmtOneInstr (Call (None, Var havoc_vi, [], loc))
+
+  method private harness_body_stmts loc havoc_vi schedule =
+    (* Call the havoc helper between entry points only. The first entry is still
+       reached from the harness initial state, and there is no need to havoc
+       after the last entry because no later call-order assertion can observe it. *)
+    let rec aux = function
+      | [] -> []
+      | [decl] -> [self#harness_call_stmt loc decl]
+      | decl :: rest ->
+        self#harness_call_stmt loc decl ::
+        self#havoc_call_stmt loc havoc_vi ::
+        aux rest
+    in
+    aux schedule
+
+  method private make_harness_function file havoc_vi index schedule =
     let loc = Fileloc.unknown in
     let name = fresh_global_name file (harness_name index) 0 in
     let fundec = Cil.emptyFunction name in
     fundec.svar.vdefined <- true;
     let return_stmt = Cil.mkStmt (Return (None, loc)) in
     fundec.sbody <-
-      Cil.mkBlock (List.map (self#harness_call_stmt loc) schedule @ [return_stmt]);
+      Cil.mkBlock (self#harness_body_stmts loc havoc_vi schedule @ [return_stmt]);
     Cfg.clearCFGinfo ~clear_id:false fundec;
     Cfg.prepareCFG fundec;
     Globals.Functions.add (Definition (fundec, loc));
@@ -408,8 +467,9 @@ class externalCallOrderChecker ispec = object (self)
   method private generate_harnesses file = function
     | EntryOrderCycle _ -> []
     | EntrySchedules schedules ->
+      let havoc_vi = self#make_havoc_function file in
       let harnesses =
-        List.mapi (self#make_harness_function file) schedules
+        List.mapi (self#make_harness_function file havoc_vi) schedules
       in
       (match harnesses with
       | [] -> ()
