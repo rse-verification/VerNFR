@@ -66,11 +66,11 @@ class noACSLChecker ispec = object (self)
         (Format.asprintf "Found ACSL function contract for %s" name));
     Cil.SkipChildren
 
-  (* Whitelist categories for code annotations (-nfr-acsl-allow). Only
+  (* Whitelist categories for statement annotations (-nfr-acsl-allow). Only
      annotations that WP must prove before using them (obligations) can be
      whitelisted; annotations with the admit modifier are assumptions and
      are never allowed. *)
-  method acslInCodeCategory ca =
+  method statementAnnotationCategory ca =
     let not_admit tp = tp.tp_kind <> Admit in
     match ca.annot_content with
     | AAssert (_, tp) when not_admit tp -> Some "assert"
@@ -80,7 +80,7 @@ class noACSLChecker ispec = object (self)
     | _ -> None
 
   method isAllowed ca =
-    match self#acslInCodeCategory ca with
+    match self#statementAnnotationCategory ca with
     | Some c -> Options.AllowedACSL.mem c
     | None -> false
 
