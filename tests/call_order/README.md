@@ -20,7 +20,8 @@ frama-c -vernfr -nfr-ispec call_order.is -nfr-check-calls \
   call_order_ok.c
 ```
 
-Note: the checker for `external_call_order` is now wired in, but this first
-slice only resolves the specification constraints and computes the entrypoint
-schedule. Ghost instrumentation, harness generation, WP execution, and
-constraint-specific diagnostics are still to be implemented.
+Note: the checker for `external_call_order` now resolves the specification
+constraints, instruments calls with ghost state and assertions, generates
+entry-point harnesses, runs WP on those harnesses by default, and reports
+constraint-specific diagnostics when a generated proof obligation is not
+proved.
