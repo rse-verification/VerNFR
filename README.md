@@ -89,6 +89,7 @@ obligations, which WP must prove before using them:
 - `loop-invariant`: `loop invariant` clauses
 - `loop-assigns`: `loop assigns` clauses
 - `loop-variant`: `loop variant` clauses
+- `static-contracts`: function contracts on `static` functions that have an implementation
 
 Annotations with the `admit` modifier (e.g., `admit loop invariant`) are
 assumptions and are always reported. For example, the following command

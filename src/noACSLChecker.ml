@@ -1,8 +1,11 @@
 open GenericNFRChecker
 open Cil_types
+open Utils
 
 let allowedACSLCategories =
-  [ "assert"; "loop-invariant"; "loop-assigns"; "loop-variant" ]
+  [ "assert"; "loop-invariant"; "loop-assigns"; "loop-variant"; "static-contracts" ]
+
+let static_contracts_category = "static-contracts"
 
 class noACSLChecker ispec = object (self)
   inherit genericNFRChecker ispec as super
@@ -15,6 +18,14 @@ class noACSLChecker ispec = object (self)
       Option.is_none s.spec_terminates &&
       List.is_empty s.spec_complete_behaviors &&
       List.is_empty s.spec_disjoint_behaviors
+
+  method private staticContractAllowedForCurrentFunction =
+    Options.AllowedACSL.mem static_contracts_category &&
+    match self#current_kf with
+    | Some kf ->
+        let vi = Kernel_function.get_vi kf in
+        vi_is_static vi && Kernel_function.is_definition kf
+    | None -> false
     
   method! vglob_aux g = match g with
     | GAnnot (ga, loc) -> 
@@ -36,7 +47,8 @@ class noACSLChecker ispec = object (self)
     Cil.DoChildren
 
   method! vspec spec =
-    if not (self#noACSLInFunspec spec) then
+    if (not (self#noACSLInFunspec spec)) &&
+       (not self#staticContractAllowedForCurrentFunction) then
       (let name =
         match self#current_kf with
         | Some kf -> Kernel_function.get_name kf
