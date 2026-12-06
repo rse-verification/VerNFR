@@ -1,5 +1,5 @@
 [kernel] Parsing static_contracts.c (with preprocessing)
 [nfr] Running noACSLChecker
-[nfr] Warning: Found ACSL function contract for helper_declared
+[nfr] Warning: Found ACSL function contract for static function helper_declared without implementation
 [nfr] Warning: Found ACSL function contract for entry_with_contract
 [nfr] Warning: Found statement ACSL annotation assert y ≥ 0; (at static_contracts.c:30)

@@ -26,6 +26,18 @@ class noACSLChecker ispec = object (self)
         let vi = Kernel_function.get_vi kf in
         vi_is_static vi && Kernel_function.is_definition kf
     | None -> false
+
+  method private funspecWarningMessage name =
+    match self#current_kf with
+    | Some kf when Options.AllowedACSL.mem static_contracts_category ->
+        let vi = Kernel_function.get_vi kf in
+        if vi_is_static vi && not (Kernel_function.is_definition kf) then
+          Format.asprintf
+            "Found ACSL function contract for static function %s without implementation"
+            name
+        else
+          Format.asprintf "Found ACSL function contract for %s" name
+    | _ -> Format.asprintf "Found ACSL function contract for %s" name
     
   method! vglob_aux g = match g with
     | GAnnot (ga, loc) -> 
@@ -54,8 +66,7 @@ class noACSLChecker ispec = object (self)
         | Some kf -> Kernel_function.get_name kf
         | None -> "<unknown>"
       in
-      self#print_error
-        (Format.asprintf "Found ACSL function contract for %s" name));
+      self#print_error (self#funspecWarningMessage name));
     Cil.SkipChildren
 
   (* Whitelist categories for code annotations (-nfr-acsl-allow). Only
