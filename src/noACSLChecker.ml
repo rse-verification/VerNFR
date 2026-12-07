@@ -3,7 +3,8 @@ open Cil_types
 open Utils
 
 let allowedACSLCategories =
-  [ "assert"; "loop-invariant"; "loop-assigns"; "loop-variant"; "static-contracts" ]
+  [ "assert"; "loop-invariant"; "loop-assigns"; "loop-variant";
+    "lemma"; "predicate"; "logic-function"; "static-contracts" ]
 
 let static_contracts_category = "static-contracts"
 
@@ -12,7 +13,7 @@ class noACSLChecker ispec = object (self)
 
   method name = "noACSLChecker"
 
-  method noACSLInFunspec s = 
+  method noACSLInFunspec s =
       List.is_empty s.spec_behavior &&
       Option.is_none s.spec_variant &&
       Option.is_none s.spec_terminates &&
@@ -38,12 +39,31 @@ class noACSLChecker ispec = object (self)
         else
           Format.asprintf "Found ACSL function contract for %s" name
     | _ -> Format.asprintf "Found ACSL function contract for %s" name
-    
+
+  (** global annotations, we allow lemmas, functions and predicates*)
+  method globalAnnotationCategory ga =
+    match ga with
+    | Dlemma (_, _, _, tp, _, _) when tp.tp_kind <> Admit -> Some "lemma"
+    | Dfun_or_pred ({ l_type = None; _ }, _) -> Some "predicate"
+    | Dfun_or_pred _ -> Some "logic-function"
+    | _ -> None
+
+  method isAllowedGlobalAnnotation ga =
+    match self#globalAnnotationCategory ga with
+    | Some c -> Options.AllowedACSL.mem c
+    | None ->
+        match ga with
+        | Daxiomatic (_, l, _, _)
+        | Dmodule (_, l, _, _, _) ->
+            List.for_all self#isAllowedGlobalAnnotation l
+        | _ -> false
+
   method! vglob_aux g = match g with
-    | GAnnot (ga, loc) -> 
-        self#print_error ~loc:loc 
+    | GAnnot (ga, loc) when not (self#isAllowedGlobalAnnotation ga) ->
+        self#print_error ~loc:loc
           (Format.asprintf "Found global ACSL annotation %a" Printer.pp_global_annotation ga);
         Cil.SkipChildren
+    | GAnnot _ -> Cil.SkipChildren
     | _ -> Cil.DoChildren
 
   method! vvdec vi =
@@ -69,11 +89,11 @@ class noACSLChecker ispec = object (self)
       self#print_error (self#funspecWarningMessage name));
     Cil.SkipChildren
 
-  (* Whitelist categories for code annotations (-nfr-acsl-allow). Only
+  (* Whitelist categories for statement annotations (-nfr-acsl-allow). Only
      annotations that WP must prove before using them (obligations) can be
      whitelisted; annotations with the admit modifier are assumptions and
      are never allowed. *)
-  method acslCategory ca =
+  method statementAnnotationCategory ca =
     let not_admit tp = tp.tp_kind <> Admit in
     match ca.annot_content with
     | AAssert (_, tp) when not_admit tp -> Some "assert"
@@ -83,7 +103,7 @@ class noACSLChecker ispec = object (self)
     | _ -> None
 
   method isAllowed ca =
-    match self#acslCategory ca with
+    match self#statementAnnotationCategory ca with
     | Some c -> Options.AllowedACSL.mem c
     | None -> false
 
