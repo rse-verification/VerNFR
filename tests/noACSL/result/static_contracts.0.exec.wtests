@@ -1,0 +1,9 @@
+{
+  "dir": "tests/noACSL/result",
+  "info": "TEST #0 OF TEST FILE tests/noACSL/static_contracts.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    static_contracts.c -vernfr -nfr-no-acsl -keep-unused-functions=all -nfr-acsl-allow static-contracts > \"static_contracts.0.res.log\" 2> \"static_contracts.0.err.log\"",
+  "out": "static_contracts.0.res.log",
+  "err": "static_contracts.0.err.log",
+  "oracle_out": "../oracle/static_contracts.0.res.oracle",
+  "oracle_err": "../oracle/static_contracts.0.err.oracle"
+}

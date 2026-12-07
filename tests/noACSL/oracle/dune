@@ -18,4 +18,6 @@
 (rule (target "allow_unknown.0.res.oracle") (mode fallback) (action (write-file "allow_unknown.0.res.oracle" "")))
 (rule (target "with_acsl.0.err.oracle") (mode fallback) (action (write-file "with_acsl.0.err.oracle" "")))
 (rule (target "with_acsl.0.res.oracle") (mode fallback) (action (write-file "with_acsl.0.res.oracle" "")))
+(rule (target "static_contracts.0.err.oracle") (mode fallback) (action (write-file "static_contracts.0.err.oracle" "")))
+(rule (target "static_contracts.0.res.oracle") (mode fallback) (action (write-file "static_contracts.0.res.oracle" "")))
 

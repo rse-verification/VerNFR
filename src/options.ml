@@ -85,8 +85,9 @@ module AllowedACSL = Self.String_set
   let help = "comma-separated whitelist of ACSL annotation categories that -nfr-no-acsl \
               does not warn about (empty by default, i.e., all ACSL is reported). \
               Allowed categories: assert (assert and check), loop-invariant, loop-assigns, \
-              loop-variant, lemma, predicate, logic-function. Annotations with the \
-              admit modifier are always reported"
+              loop-variant, lemma, predicate, logic-function, static-contracts \
+              (function contracts on static functions with implementations). \
+              Annotations with the admit modifier are always reported"
 end)
 
 module CheckNoDefs = Self.False
@@ -135,6 +136,18 @@ module CheckExternalCallOrder = Self.False
 (struct 
   let option_name = "-nfr-external-call-order"
   let help = "when on (off by defualt), if the external call order in the interface specification is not respected."
+end)
+
+module PrintCallOrder = Self.False
+(struct
+  let option_name = "-nfr-call-order-print"
+  let help = "when on (off by default), prints the generated proof code for external call-order verification"
+end)
+
+module ProveCallOrder = Self.True
+(struct
+  let option_name = "-nfr-call-order-wp"
+  let help = "when on (on by default), runs WP internally on generated external call-order harnesses"
 end)
 
 

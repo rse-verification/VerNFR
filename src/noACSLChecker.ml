@@ -1,21 +1,44 @@
 open GenericNFRChecker
 open Cil_types
+open Utils
 
 let allowedACSLCategories =
   [ "assert"; "loop-invariant"; "loop-assigns"; "loop-variant";
-    "lemma"; "predicate"; "logic-function" ]
+    "lemma"; "predicate"; "logic-function"; "static-contracts" ]
+
+let static_contracts_category = "static-contracts"
 
 class noACSLChecker ispec = object (self)
   inherit genericNFRChecker ispec as super
 
   method name = "noACSLChecker"
 
-  method noACSLInFunspec s = 
+  method noACSLInFunspec s =
       List.is_empty s.spec_behavior &&
       Option.is_none s.spec_variant &&
       Option.is_none s.spec_terminates &&
       List.is_empty s.spec_complete_behaviors &&
       List.is_empty s.spec_disjoint_behaviors
+
+  method private staticContractAllowedForCurrentFunction =
+    Options.AllowedACSL.mem static_contracts_category &&
+    match self#current_kf with
+    | Some kf ->
+        let vi = Kernel_function.get_vi kf in
+        vi_is_static vi && Kernel_function.is_definition kf
+    | None -> false
+
+  method private funspecWarningMessage name =
+    match self#current_kf with
+    | Some kf when Options.AllowedACSL.mem static_contracts_category ->
+        let vi = Kernel_function.get_vi kf in
+        if vi_is_static vi && not (Kernel_function.is_definition kf) then
+          Format.asprintf
+            "Found ACSL function contract for static function %s without implementation"
+            name
+        else
+          Format.asprintf "Found ACSL function contract for %s" name
+    | _ -> Format.asprintf "Found ACSL function contract for %s" name
 
   (** global annotations, we allow lemmas, functions and predicates*)
   method globalAnnotationCategory ga =
@@ -37,7 +60,7 @@ class noACSLChecker ispec = object (self)
 
   method! vglob_aux g = match g with
     | GAnnot (ga, loc) when not (self#isAllowedGlobalAnnotation ga) ->
-        self#print_error ~loc:loc 
+        self#print_error ~loc:loc
           (Format.asprintf "Found global ACSL annotation %a" Printer.pp_global_annotation ga);
         Cil.SkipChildren
     | GAnnot _ -> Cil.SkipChildren
@@ -56,14 +79,14 @@ class noACSLChecker ispec = object (self)
     Cil.DoChildren
 
   method! vspec spec =
-    if not (self#noACSLInFunspec spec) then
+    if (not (self#noACSLInFunspec spec)) &&
+       (not self#staticContractAllowedForCurrentFunction) then
       (let name =
         match self#current_kf with
         | Some kf -> Kernel_function.get_name kf
         | None -> "<unknown>"
       in
-      self#print_error
-        (Format.asprintf "Found ACSL function contract for %s" name));
+      self#print_error (self#funspecWarningMessage name));
     Cil.SkipChildren
 
   (* Whitelist categories for statement annotations (-nfr-acsl-allow). Only
