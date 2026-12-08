@@ -4,7 +4,7 @@
    STDOPT: +"-nfr-ispec call_order.is" +"-nfr-check-calls" +"-nfr-external-call-order" +"-nfr-no-call-order-wp" +"-nfr-call-order-print" +"-keep-unused-functions" +"all" +"-keep-unused-types"
 */
 
-/* Test: system_init calls configure before calibrate, violating the
+/* Test: system_init calls calibrate before configure, violating the
    configure < calibrate call-order constraint. */
 
 #include "devices.h"

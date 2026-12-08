@@ -1,0 +1,6 @@
+[kernel] Parsing entry_params.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 2 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint foo < bar was not proved (at entry_params.c:25)
+[nfr] Warning: Call-order WP proved 1/2 call-order check(s)

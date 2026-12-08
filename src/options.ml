@@ -133,7 +133,7 @@ end)
 module CheckExternalCallOrder = Self.False 
 (struct 
   let option_name = "-nfr-external-call-order"
-  let help = "when on (off by defualt), if the external call order in the interface specification is not respected."
+  let help = "when on (off by default), emits a warning if the external call order in the interface specification is not respected"
 end)
 
 module PrintCallOrder = Self.False

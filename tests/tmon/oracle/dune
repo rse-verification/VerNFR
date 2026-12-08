@@ -2,4 +2,6 @@
 (rule (target "utils.0.res.oracle") (mode fallback) (action (write-file "utils.0.res.oracle" "")))
 (rule (target "tmon.0.err.oracle") (mode fallback) (action (write-file "tmon.0.err.oracle" "")))
 (rule (target "tmon.0.res.oracle") (mode fallback) (action (write-file "tmon.0.res.oracle" "")))
+(rule (target "tmon_call_order.0.err.oracle") (mode fallback) (action (write-file "tmon_call_order.0.err.oracle" "")))
+(rule (target "tmon_call_order.0.res.oracle") (mode fallback) (action (write-file "tmon_call_order.0.res.oracle" "")))
 

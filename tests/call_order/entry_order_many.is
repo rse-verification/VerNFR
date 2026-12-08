@@ -1,0 +1,9 @@
+module m1 {
+  entry_functions: {
+    void e1(void), void e2(void), void e3(void), void e4(void), void e5(void),
+    void e6(void), void e7(void), void e8(void), void e9(void), void e10(void)
+  }
+  entry_order: { e1 < e3, e2 < e3 }
+  external_calls: { extern_defs.h: { void foo(void), void bar(void) } }
+  external_call_order: { foo < bar }
+}
