@@ -1,0 +1,9 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/user_annotations_bad.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.0.res.log\" 2> \"user_annotations_bad.0.err.log\"",
+  "out": "user_annotations_bad.0.res.log",
+  "err": "user_annotations_bad.0.err.log",
+  "oracle_out": "../oracle/user_annotations_bad.0.res.oracle",
+  "oracle_err": "../oracle/user_annotations_bad.0.err.oracle"
+}

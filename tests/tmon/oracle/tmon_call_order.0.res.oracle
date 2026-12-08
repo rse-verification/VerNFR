@@ -1,0 +1,5 @@
+[kernel] Parsing tmon_call_order.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 2 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Call-order WP proved 3/3 call-order check(s)

@@ -16,19 +16,17 @@ void empty_b(void)
   return;
 }
 
-void __nfr_call_order_harness_0(void)
+void __nfr_call_order_harness_empty_a(void)
 {
-  empty_a();
   __nfr_havoc_state();
-  empty_b();
+  empty_a();
   return;
 }
 
-void __nfr_call_order_harness_1(void)
+void __nfr_call_order_harness_empty_b(void)
 {
-  empty_b();
   __nfr_havoc_state();
-  empty_a();
+  empty_b();
   return;
 }
 
