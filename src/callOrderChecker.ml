@@ -499,23 +499,53 @@ class externalCallOrderChecker ispec = object (self)
   method private generate_harnesses file = function
     | EntryOrderCycle _ -> []
     | EntrySchedules schedules ->
-      let havoc_vi =
-        self#make_havoc_function
-          file
-          havoc_state_name
-          (self#mutable_globals file)
+      let entries =
+        schedules
+        |> List.concat
+        |> List.sort_uniq
+          (fun d1 d2 -> String.compare d1.ispec_fname d2.ispec_fname)
       in
-      let harnesses =
-        List.mapi (self#make_harness_function file havoc_vi) schedules
+      let has_definition decl =
+        is_defined_function (self#vi_from_ispec_decl decl)
       in
-      (match harnesses with
-      | [] -> ()
-      | first_harness :: _ ->
-        (* MainFunction is projectified. Since call-order checking runs inside
-           the copied proof project, this changes the proof project entry point
-           without changing the user's main project. *)
-        Globals.set_entry_point first_harness.svar.vname false);
-      harnesses
+      let missing = List.filter (fun decl -> not (has_definition decl)) entries in
+      List.iter
+        (fun decl ->
+          self#print_error
+            (Format.asprintf
+              "Entry point %s is not defined, so its external call order cannot be verified"
+              decl.ispec_fname))
+        missing;
+      (* Keep checking the defined entries, but make the missing entry points
+         explicit above: omitting them means these harnesses are only partial. *)
+      let schedules =
+        schedules
+        |> List.map (List.filter has_definition)
+        |> List.filter (fun schedule -> schedule <> [])
+        |> List.sort_uniq
+          (List.compare
+            (fun d1 d2 -> String.compare d1.ispec_fname d2.ispec_fname))
+      in
+      match schedules with
+      | [] -> []
+      | _ ->
+        let havoc_vi =
+          self#make_havoc_function
+            file
+            havoc_state_name
+            (self#mutable_globals file)
+        in
+        let harnesses =
+          List.mapi (self#make_harness_function file havoc_vi) schedules
+        in
+        (match harnesses with
+        | [] -> ()
+        | first_harness :: _ ->
+          (* MainFunction is projectified. Since call-order checking runs inside
+             the copied proof project, this changes the proof project entry
+             point without changing the user's main project. *)
+          Globals.set_entry_point first_harness.svar.vname false);
+        harnesses
 
   method private inline_defined_functions_for_wp () =
     (* A call-order check inside a helper must be proved in the context of the
@@ -534,6 +564,63 @@ class externalCallOrderChecker ispec = object (self)
         if Kernel_function.is_definition kf && not (is_harness vi) then
           Inline.InlineCalls.add kf);
     Inline.inline_calls (Ast.get ())
+
+  method private report_unsupported_calls () =
+    let reported = ref [] in
+    let report loc msg =
+      if not (List.mem (loc, msg) !reported) then begin
+        reported := (loc, msg) :: !reported;
+        self#print_error ~loc msg
+      end
+    in
+    let visitor = object
+      inherit Visitor.frama_c_inplace
+      method! vinst instr =
+        (match instr with
+        | Call (_, Mem _, _, loc) ->
+          report loc
+            "Call-order checking does not support calls through function pointers"
+        | Call (_, Var vi, _, loc)
+        | Local_init (_, ConsInit (vi, _, _), loc)
+          when is_defined_function vi ->
+          report loc
+            (Format.asprintf
+              "Call-order checking does not support recursive or variadic function %s"
+              vi.vname)
+        | _ -> ());
+        Cil.SkipChildren
+    end in
+    List.iter
+      (fun harness ->
+        ignore
+          (Visitor.visitFramacFunction
+            (visitor :> Visitor.frama_c_visitor)
+            harness))
+      generated_harnesses
+
+  method private report_skipped_harnesses goals =
+    let analyzed harness =
+      let found = ref false in
+      Bag.iter
+        (fun goal ->
+          match Property.get_kf (Wp.Wpo.get_property goal) with
+          | Some kf when
+              Cil_datatype.Varinfo.equal
+                (Kernel_function.get_vi kf)
+                harness.svar ->
+            found := true
+          | _ -> ())
+        goals;
+      !found
+    in
+    List.iter
+      (fun harness ->
+        if not (analyzed harness) then
+          self#print_error
+            (Format.asprintf
+              "WP could not analyze %s, so its external call order was not verified"
+              harness.svar.vname))
+      generated_harnesses
 
   method private constraint_of_wp_property prop =
     (* Annotations.add_code_annot prefixes generated predicate names with the
@@ -611,6 +698,7 @@ class externalCallOrderChecker ispec = object (self)
         "No call-order harness was generated; skipping internal WP run"
     | harnesses ->
       self#inline_defined_functions_for_wp ();
+      self#report_unsupported_calls ();
       let harness_kfs =
         List.fold_left
           (fun acc harness ->
@@ -650,6 +738,7 @@ class externalCallOrderChecker ispec = object (self)
               Wp.Register.do_wp_proofs goals;
               goals)
         in
+        self#report_skipped_harnesses goals;
         self#report_wp_results goals
       end
 
