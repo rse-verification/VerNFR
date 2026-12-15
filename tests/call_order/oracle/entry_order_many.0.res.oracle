@@ -1,0 +1,6 @@
+[kernel] Parsing entry_order_many.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 10 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint foo < bar was not proved (at entry_order_many.c:23)
+[nfr] Warning: Call-order WP proved 7/8 call-order check(s)

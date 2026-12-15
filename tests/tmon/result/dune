@@ -95,6 +95,48 @@
   (deps (alias "tmon.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
+; TEST FILE "tmon_call_order.c"
+(alias (name "tmon_call_order.wtests")
+  (deps (alias "tmon_call_order.0.exec.wtests"))) ; to performs all sub-tests related to a file
+(alias (name "tmon_call_order.c")
+  (deps (alias "tmon_call_order.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
+(rule ; TEST #0 OF TEST FILE tests/tmon/tmon_call_order.c
+  (alias "tmon_call_order.0.exec.wtests")
+  (targets "tmon_call_order.0.err.log" "tmon_call_order.0.res.log"  )
+  (deps "tmon_call_order.0.exec.wtests" "../oracle/tmon_call_order.0.res.oracle" "../oracle/tmon_call_order.0.err.oracle"  "tmon_call_order.c"  "tmon.c" "sensors.h" "warnings.h" "utils.h" "tmon.h" "rtdb.h" "tmon.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (run frama-c-wtests -brief "tmon_call_order.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    tmon_call_order.c  -vernfr -keep-unused-functions \"all\" -keep-unused-types -nfr-ispec tmon.is -nfr-external-call-order > \"tmon_call_order.0.res.log\" 2> \"tmon_call_order.0.err.log\"" ))
+)
+(rule ; REPRODUCE TEST #0 OF TEST FILE "tmon_call_order.c"
+  (alias "tmon_call_order.0.exec")
+  (deps  "tmon_call_order.c"  "tmon.c" "sensors.h" "warnings.h" "utils.h" "tmon.h" "rtdb.h" "tmon.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-accepted-exit-codes 0 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    tmon_call_order.c  -vernfr -keep-unused-functions \"all\" -keep-unused-types -nfr-ispec tmon.is -nfr-external-call-order")))
+)
+(rule ; SHOW TEST COMMAND #0 OF TEST FILE "tmon_call_order.c"
+  (alias "tmon_call_order.0.exec.show")
+  (deps  "tmon_call_order.c"  "tmon.c" "sensors.h" "warnings.h" "utils.h" "tmon.h" "rtdb.h" "tmon.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    tmon_call_order.c  -vernfr -keep-unused-functions \"all\" -keep-unused-types -nfr-ispec tmon.is -nfr-external-call-order > \"tmon_call_order.0.res.log\" 2> \"tmon_call_order.0.err.log\"'"))
+)
+(rule
+  (alias "tmon_call_order.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/tmon_call_order.0.res.oracle" "tmon_call_order.0.res.log"))
+)
+(rule
+  (alias "tmon_call_order.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/tmon_call_order.0.err.oracle" "tmon_call_order.0.err.log"))
+)
+(alias (name "tmon_call_order.diff")
+  (deps (alias "tmon_call_order.0.exec.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(alias (name "runtest_config")
+  (deps (alias "tmon_call_order.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
 (alias (name disabled_runtest)
   (deps (alias disabled_runtest_config)))
 (alias (name runtest)

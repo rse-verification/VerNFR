@@ -5,7 +5,7 @@
 */
 
 /* Test: the device entry points satisfy all call-order constraints across
-   init, run, and shutdown harness schedules. */
+   the harnesses for init, run, and shutdown. */
 
 #include "devices.h"
 

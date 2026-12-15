@@ -1,0 +1,9 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/helper_good.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.log\" 2> \"helper_good.0.err.log\"",
+  "out": "helper_good.0.res.log",
+  "err": "helper_good.0.err.log",
+  "oracle_out": "../oracle/helper_good.0.res.oracle",
+  "oracle_err": "../oracle/helper_good.0.err.oracle"
+}

@@ -2,8 +2,8 @@
 [nfr] Parsed ispec successfully!
 [nfr] Running whiteListFunCallsChecker
 [nfr] Running externalCallOrderChecker
-[nfr] Running WP internally on 2 generated call-order harness(es); WP output is logged to nfr-log.txt
-[nfr] Warning: Call-order constraint configure < calibrate was not proved (unknown, WP goal typed_nfr_call_order_harness_0_assert_vernfr_call_order_nfr_call: vernfr_call_order)
-[nfr] Warning: Call-order constraint configure < calibrate was not proved (unknown, WP goal typed_nfr_call_order_harness_1_assert_vernfr_call_order_nfr_call: vernfr_call_order)
-[nfr] Warning: Call-order constraint power_on < configure was not proved (unknown, WP goal typed_nfr_call_order_harness_1_assert_vernfr_call_order_nfr_call_2: vernfr_call_order)
-[nfr] Warning: Call-order WP proved 11/14 generated harness goal(s)
+[nfr] Running WP internally on 3 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint configure < calibrate was not proved (at call_order_bad2.c:13)
+[nfr] Warning: Call-order constraint power_on < configure was not proved (at call_order_bad2.c:14)
+[nfr] Warning: Call-order constraint power_on < power_off was not proved (at call_order_bad2.c:22)
+[nfr] Warning: Call-order WP proved 2/5 call-order check(s)

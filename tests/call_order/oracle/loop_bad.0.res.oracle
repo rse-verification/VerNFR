@@ -1,0 +1,6 @@
+[kernel] Parsing loop_bad.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint foo < bar was not proved (at loop_bad.c:14)
+[nfr] Warning: Call-order WP proved 0/1 call-order check(s)

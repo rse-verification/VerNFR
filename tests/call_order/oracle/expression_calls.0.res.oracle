@@ -1,0 +1,6 @@
+[kernel] Parsing expression_calls.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint foo_value < bar_value was not proved (at expression_calls.c:14)
+[nfr] Warning: Call-order WP proved 1/2 call-order check(s)

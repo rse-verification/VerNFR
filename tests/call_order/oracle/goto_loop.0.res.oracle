@@ -1,0 +1,10 @@
+[kernel] Parsing goto_loop.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: WP could not analyze __nfr_call_order_harness_step, so its external call order was not verified
+[nfr] Call-order WP proved 0/0 call-order check(s)
+[wp] Deferred error message was emitted during execution:
+  goto_loop.c:15: Non-natural loop detected in function '__nfr_call_order_harness_step'.
+  This case is not supported yet (skipped verification).
+[kernel] Plug-in wp aborted: invalid user input.

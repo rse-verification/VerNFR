@@ -1,0 +1,7 @@
+[kernel] Parsing unsupported_calls.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order checking does not support calls through function pointers (at unsupported_calls.c:19)
+[nfr] Warning: Call-order checking does not support recursive or variadic function recurse (at unsupported_calls.c:13)
+[nfr] Call-order WP proved 0/0 call-order check(s)

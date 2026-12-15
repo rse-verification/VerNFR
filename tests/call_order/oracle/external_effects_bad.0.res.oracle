@@ -1,0 +1,7 @@
+[kernel] Parsing external_effects_bad.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Warning: Call-order constraint foo < bar was not proved (at external_effects_bad.c:27)
+[nfr] Warning: Call-order constraint foo < bar was not proved (at external_effects_bad.c:30)
+[nfr] Warning: Call-order WP proved 1/3 call-order check(s)
