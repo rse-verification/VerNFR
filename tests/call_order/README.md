@@ -16,12 +16,14 @@ Basic constraints:
 
 Entry points:
 
-- `call_order_havoc_*.c` check that entry points cannot rely on global variables
-  set by earlier entry-point calls, but can rely on constants.
+- `call_order_havoc_*.c` check that entry points cannot rely on mutable global
+  variables, including static globals, set by earlier entry-point calls, but
+  can rely on constants.
 - `repeated_entry_bad.c` violates the order only in the second call to an entry
   point.
-- `entry_order_empty.c` and `entry_order_cycle.c` cover empty and cyclic
-  `entry_order` specifications.
+- `entry_order_empty.c`, `entry_order_cycle.c`, and `entry_order_many.c` cover
+  empty, cyclic, and many-entry `entry_order` specifications. The many-entry
+  case checks that harness generation is linear in the number of entries.
 - `entry_params.c` has entry points with parameters.
 - `entry_undefined.c` lacks definitions for some entry points.
 

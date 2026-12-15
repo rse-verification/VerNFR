@@ -21,8 +21,8 @@ type resolved_order_constraint = {
 }
 
 type entry_schedule =
-  (* All topological orders of the entry functions that are compatible with
-     entry_order. Each schedule gets its own generated harness. *)
+  (* One schedule per entry function: its required predecessors followed by
+     that entry. Each schedule gets its own generated harness. *)
   | EntrySchedules of ispec_decl list list
   (* If entry_order is cyclic, there is no meaningful harness order. *)
   | EntryOrderCycle of ispec_decl list
@@ -49,8 +49,8 @@ let make_entry_positions entries =
     StringMap.empty
 
 (* Build the partial-order graph from entry_order assumptions. If the graph is
-   cyclic, report the cyclic entries; otherwise return a stable topological
-   schedule that will later drive the generated harness. *)
+   cyclic, report the cyclic entries; otherwise return one schedule per entry,
+   containing its transitive predecessors followed by the entry itself. *)
 let entry_schedule_of_ispec spec =
   let entries = spec.entry_fns in
   let entry_positions = make_entry_positions entries in
@@ -113,45 +113,19 @@ let entry_schedule_of_ispec spec =
     in
     EntryOrderCycle cyclic
   else
-    let has_remaining_predecessor remaining decl =
-      let found = ref false in
-      EntryGraph.iter_pred
-        (fun pred ->
-          if List.exists (EntryVertex.equal pred) remaining then
-            found := true)
-        graph
-        decl;
-      !found
-    in
-    let rec enumerate scheduled remaining =
-      match remaining with
-      | [] -> [List.rev scheduled]
-      | _ ->
-        let candidates =
+    let rec visit scheduled decl =
+      if List.exists (EntryVertex.equal decl) scheduled then
+        scheduled
+      else
+        let predecessors =
           List.filter
-            (fun decl -> not (has_remaining_predecessor remaining decl))
-            remaining
+            (fun pred -> EntryGraph.mem_edge graph pred decl)
+            entries
         in
-        List.concat_map
-          (fun candidate ->
-            let remaining' =
-              List.filter
-                (fun decl -> not (EntryVertex.equal decl candidate))
-                remaining
-            in
-            enumerate (candidate :: scheduled) remaining')
-          candidates
+        decl :: List.fold_left visit scheduled predecessors
     in
-    let schedules =
-      enumerate [] entries
-      |> List.sort
-        (fun s1 s2 ->
-          List.compare
-            (fun d1 d2 -> Int.compare (entry_position d1) (entry_position d2))
-            s1
-            s2)
-    in
-    EntrySchedules schedules
+    EntrySchedules
+      (List.map (fun entry -> List.rev (visit [] entry)) entries)
 
 let global_name_exists file name =
   List.exists
@@ -368,8 +342,8 @@ let ghost_var_preserved_predicate ~loc ghost_vi =
     ~names:["nfr_preserve_" ^ ghost_vi.vname]
     (Req, current, old)
 
-let harness_name index =
-  Format.sprintf "__nfr_call_order_harness_%d" index
+let harness_name entry_name =
+  Format.sprintf "__nfr_call_order_harness_%s" entry_name
 
 class externalCallOrderChecker ispec = object (self)
   inherit genericNFRChecker ispec
@@ -483,6 +457,8 @@ class externalCallOrderChecker ispec = object (self)
       StringMap.iter add_contract callees
 
   method private mutable_globals file =
+    (* Reset static globals too: different entry points in this module may
+       otherwise communicate through their shared private state. *)
     List.filter_map
       (function
         | (GVar (vi, _, _) | GVarDecl (vi, _))
@@ -559,9 +535,10 @@ class externalCallOrderChecker ispec = object (self)
     | [] -> []
     | _ -> self#havoc_call_stmt loc havoc_vi :: aux schedule
 
-  method private make_harness_function file havoc_vi index schedule =
+  method private make_harness_function file havoc_vi schedule =
     let loc = Fileloc.unknown in
-    let name = fresh_global_name file (harness_name index) 0 in
+    let entry = List.hd (List.rev schedule) in
+    let name = fresh_global_name file (harness_name entry.ispec_fname) 0 in
     let fundec = Cil.emptyFunction name in
     fundec.svar.vdefined <- true;
     let return_stmt = Cil.mkStmt (Return (None, loc)) in
@@ -598,12 +575,12 @@ class externalCallOrderChecker ispec = object (self)
       (* Keep checking the defined entries, but make the missing entry points
          explicit above: omitting them means these harnesses are only partial. *)
       let schedules =
-        schedules
-        |> List.map (List.filter has_definition)
-        |> List.filter (fun schedule -> schedule <> [])
-        |> List.sort_uniq
-          (List.compare
-            (fun d1 d2 -> String.compare d1.ispec_fname d2.ispec_fname))
+        List.filter_map
+          (fun schedule ->
+            let entry = List.hd (List.rev schedule) in
+            if not (has_definition entry) then None
+            else Some (List.filter has_definition schedule))
+          schedules
       in
       match schedules with
       | [] -> []
@@ -615,7 +592,7 @@ class externalCallOrderChecker ispec = object (self)
             (self#mutable_globals file)
         in
         let harnesses =
-          List.mapi (self#make_harness_function file havoc_vi) schedules
+          List.map (self#make_harness_function file havoc_vi) schedules
         in
         (match harnesses with
         | [] -> ()
@@ -923,7 +900,7 @@ class externalCallOrderChecker ispec = object (self)
         (String.concat " < " (List.map (fun d -> d.ispec_fname) schedule))
     | EntrySchedules schedules ->
       Options.Self.debug ~level:3
-        "Computed %d call-order harness schedules"
+        "Computed %d call-order harness schedules, one per entry point"
         (List.length schedules)
     | EntryOrderCycle cyclic ->
       self#print_error
@@ -944,6 +921,9 @@ class externalCallOrderChecker ispec = object (self)
     generated_havoc_functions <- VarSet.empty;
     generated_harnesses <- [];
     cil_file <- Some (Ast.get ());
+    if keep_user_annotations then
+      Options.Self.feedback
+        "WARNING: Keeping user ACSL annotations in call-order proofs may be unsound; WP may use them as hypotheses";
     if not keep_user_annotations then remove_user_annotations ();
     if Option.is_some ispec then begin
       self#make_entry_vis ();

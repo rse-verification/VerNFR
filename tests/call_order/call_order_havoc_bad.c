@@ -4,12 +4,12 @@
    STDOPT: +"-nfr-ispec call_order_havoc.is" +"-nfr-check-calls" +"-nfr-external-call-order" +"-nfr-no-call-order-wp" +"-nfr-call-order-print" +"-keep-unused-functions" +"all" +"-keep-unused-types"
 */
 
-/* Test: the generated harness must havoc ordinary globals between entry-point
-   calls, so h_main cannot rely on h_init leaving ready set. */
+/* Test: the generated harness must havoc globals, including static globals,
+   between entry-point calls, so h_main cannot rely on h_init leaving ready set. */
 
 #include "extern_defs.h"
 
-int ready = 0;
+static int ready = 0;
 
 void h_init(void) {
   ready = 1;

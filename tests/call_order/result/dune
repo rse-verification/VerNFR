@@ -1459,3 +1459,45 @@
   (deps (alias "entry_params.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
+; TEST FILE "entry_order_many.c"
+(alias (name "entry_order_many.wtests")
+  (deps (alias "entry_order_many.0.exec.wtests"))) ; to performs all sub-tests related to a file
+(alias (name "entry_order_many.c")
+  (deps (alias "entry_order_many.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
+(rule ; TEST #0 OF TEST FILE tests/call_order/entry_order_many.c
+  (alias "entry_order_many.0.exec.wtests")
+  (targets "entry_order_many.0.err.log" "entry_order_many.0.res.log"  )
+  (deps "entry_order_many.0.exec.wtests" "../oracle/entry_order_many.0.res.oracle" "../oracle/entry_order_many.0.err.oracle"  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (run frama-c-wtests -brief "entry_order_many.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"" ))
+)
+(rule ; REPRODUCE TEST #0 OF TEST FILE "entry_order_many.c"
+  (alias "entry_order_many.0.exec")
+  (deps  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-accepted-exit-codes 0 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
+)
+(rule ; SHOW TEST COMMAND #0 OF TEST FILE "entry_order_many.c"
+  (alias "entry_order_many.0.exec.show")
+  (deps  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"'"))
+)
+(rule
+  (alias "entry_order_many.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/entry_order_many.0.res.oracle" "entry_order_many.0.res.log"))
+)
+(rule
+  (alias "entry_order_many.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/entry_order_many.0.err.oracle" "entry_order_many.0.err.log"))
+)
+(alias (name "entry_order_many.diff")
+  (deps (alias "entry_order_many.0.exec.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(alias (name "runtest_config")
+  (deps (alias "entry_order_many.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)

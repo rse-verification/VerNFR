@@ -94,7 +94,7 @@ void step(void)
   return;
 }
 
-void __nfr_call_order_harness_0(void)
+void __nfr_call_order_harness_step(void)
 {
   __nfr_havoc_state();
   step();

@@ -151,25 +151,28 @@ void system_shutdown(void)
   return;
 }
 
-void __nfr_call_order_harness_0(void)
+void __nfr_call_order_harness_system_init(void)
 {
   __nfr_havoc_state();
   system_init();
-  __nfr_havoc_state();
-  system_run();
-  __nfr_havoc_state();
-  system_shutdown();
   return;
 }
 
-void __nfr_call_order_harness_1(void)
+void __nfr_call_order_harness_system_run(void)
+{
+  __nfr_havoc_state();
+  system_init();
+  __nfr_havoc_state();
+  system_run();
+  return;
+}
+
+void __nfr_call_order_harness_system_shutdown(void)
 {
   __nfr_havoc_state();
   system_init();
   __nfr_havoc_state();
   system_shutdown();
-  __nfr_havoc_state();
-  system_run();
   return;
 }
 

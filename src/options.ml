@@ -151,7 +151,7 @@ end)
 module KeepCallOrderAnnotations = Self.False
 (struct
   let option_name = "-nfr-call-order-keep-annotations"
-  let help = "when on (off by default), keeps user ACSL annotations as hypotheses in external call-order proofs"
+  let help = "when on (off by default), keeps user ACSL annotations as hypotheses in external call-order proofs; this may make results unsound"
 end)
 
 

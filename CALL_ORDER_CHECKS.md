@@ -11,9 +11,8 @@ external_call_order: { foo < bar }
 ```
 
 Verification is performed under the `entry_order` constraints from the same
-interface specification. In other words, VernFR checks that the external
-call-order constraints hold for every allowed order of the module's entry-point
-functions.
+interface specification. VernFR generates one harness for each entry point,
+including the entry's required predecessors.
 
 This means that the first observable call to `bar` must not happen before
 `foo` has been called. It does not mean that every `foo` call must precede
@@ -61,14 +60,14 @@ The checker then instruments direct calls:
    harness context. Opaque external function declarations get preservation
    contracts so WP can assume those calls do not change generated ghost flags.
 
-4. It computes every topological order of the module entry points allowed by
-   `entry_order`. Each allowed entry-point schedule gets a generated harness.
+4. It computes one schedule per entry point. Each schedule contains that
+   entry's transitive predecessors, followed by the entry itself.
 
-5. Each harness calls the entry points in its schedule, with a generated havoc
-   function before the first entry and between entries. This models ordinary
-   global-state changes between calls while preserving generated call-order
-   ghost state. Calls to opaque external functions are preceded by havoc for
-   globals that other modules can access.
+5. Each harness calls the entries in its schedule, with a generated havoc
+   function before every entry. This forgets mutable global state, including
+   static globals, between calls while preserving generated call-order ghost
+   state. Calls to opaque external functions are preceded by havoc for globals
+   that other modules can access.
 
 6. Loop invariants state that a called flag set on loop entry remains set.
    Entry-point parameters are supplied as arbitrary harness locals. WP is run
@@ -89,8 +88,10 @@ as hypotheses; an unproved or admitted annotation could otherwise hide a
 call-order violation. The user's main Frama-C project is not changed.
 
 Pass `-nfr-call-order-keep-annotations` to keep user annotations in the
-call-order proof. In that mode, the result relies on those annotations and WP
-may use them as hypotheses.
+call-order proof. **This opt-in may make the result unsound:** WP may use
+unproved or admitted annotations as hypotheses, which can make an invalid
+call-order check appear proven. The plugin prints a feedback warning when this
+option is enabled.
 
 ## Simple Example
 
@@ -112,11 +113,11 @@ module m1 {
 }
 ```
 
-The entry order means the generated harness calls `f_init()`, then models a
-possible environment step, then calls `f_main()`:
+The harness for `f_main` calls its required predecessor `f_init()`, then models
+a possible environment step, then calls `f_main()`:
 
 ```c
-void __nfr_call_order_harness_0(void)
+void __nfr_call_order_harness_f_main(void)
 {
   f_init();
   __nfr_havoc_state();
@@ -172,16 +173,23 @@ Call-order constraint foo < bar was not proved
 
 ## Entry-Order Schedules
 
-The checker treats `entry_order` as a partial order. If several entry functions
-are unordered, it enumerates every topological schedule that satisfies the
-declared entry-order assumptions and generates one harness per schedule.
+The checker treats `entry_order` as a partial order and generates one harness
+per entry point. A harness includes the entry's transitive predecessors in a
+topological order, then calls the entry itself. When `entry_order` leaves
+predecessors unordered, the checker chooses one deterministic order based on
+their order in the interface specification; it does not try every possible
+ordering. If an entry has several predecessors, all of them appear in its
+harness.
 
-This matters because an external call-order guarantee must hold for every entry
-sequence that the interface specification allows. If `entry_order` contains a
-cycle, no meaningful harness order exists, so the checker reports the cycle
-instead of generating harnesses. The number of harnesses can grow factorially
-when many entry points are unordered, because each permitted topological order
-is checked.
+Before each entry call, the harness havocs mutable globals, including static
+globals, and preserves only the generated call-order flags. This makes each
+entry's behavior independent of ordinary global values left by earlier
+entries. Since call-order flags only change from unset to set, earlier entries
+outside the target's required predecessor set can only make checks easier. The
+predecessor schedule therefore covers the weakest flag state for that entry
+without enumerating every permutation. The number of harnesses is linear in
+the number of entry points. If `entry_order` contains a cycle, the checker
+reports the cycle instead of generating harnesses.
 
 ## Current Scope
 

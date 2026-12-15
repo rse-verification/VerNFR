@@ -1,5 +1,6 @@
 [kernel] Parsing user_annotations_bad.c (with preprocessing)
 [nfr] Parsed ispec successfully!
 [nfr] Running externalCallOrderChecker
+[nfr] WARNING: Keeping user ACSL annotations in call-order proofs may be unsound; WP may use them as hypotheses
 [nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
 [nfr] Call-order WP proved 3/3 call-order check(s)
