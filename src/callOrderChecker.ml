@@ -3,6 +3,7 @@ open GenericNFRChecker
 open Parser_lib.Ispec
 
 module StringMap = Map.Make(String)
+module VarSet = Cil_datatype.Varinfo.Set
 let call_order_emitter =
   Emitter.create
     "vernfr_call_order"
@@ -240,6 +241,26 @@ let direct_call_varinfo = function
     Some (vi, loc)
   | _ -> None
 
+let is_defined_function vi =
+  try Kernel_function.is_definition (Globals.Functions.get vi)
+  with Not_found -> false
+
+(* Static globals are visible to another module only when their address escapes.
+   Include both AddrOf and StartOf, since arrays decay to pointers. *)
+let address_taken_globals file =
+  let vars = ref VarSet.empty in
+  let visitor = object
+    inherit Visitor.frama_c_inplace
+    method! vexpr expr =
+      (match expr.enode with
+      | AddrOf (Var vi, _) | StartOf (Var vi, _) when vi.vglob ->
+        vars := VarSet.add vi !vars
+      | _ -> ());
+      Cil.DoChildren
+  end in
+  Visitor.visitFramacFileSameGlobals visitor file;
+  !vars
+
 let ghost_assignment_stmt ~loc ghost_vi =
   Cil.mkStmtOneInstr
     ~ghost:true
@@ -253,6 +274,9 @@ let preservation_behavior_name =
 
 let havoc_state_name =
   "__nfr_havoc_state"
+
+let external_effects_name =
+  "__nfr_external_effects"
 
 let rec assertion_names_of_property = function
   | Property.IPCodeAnnot
@@ -297,6 +321,8 @@ class externalCallOrderChecker ispec = object (self)
   val mutable resolved_constraints: resolved_order_constraint list = []
   val mutable entry_schedule: entry_schedule option = None
   val mutable ghost_vars: ghost_call_var StringMap.t = StringMap.empty
+  val mutable external_effects: varinfo option = None
+  val mutable generated_havoc_functions: VarSet.t = VarSet.empty
   val mutable generated_harnesses: fundec list = []
 
   method resolved_constraints = resolved_constraints
@@ -394,43 +420,42 @@ class externalCallOrderChecker ispec = object (self)
     if ghost_vis <> [] then
       StringMap.iter add_contract callees
 
-  method private havoc_assignable_global ~loc vi =
-    if vi.vghost || Ast_types.is_const vi.vtype then None
-    else
-      let term = Cil.cvar_to_term ~loc vi in
-      Some (Logic_const.new_identified_term term, FromAny)
-
-  method private havoc_assigns file loc =
-    (* The harness represents the fact that other modules may run between two
-       entry-point invocations. The havoc helper is allowed to change ordinary
-       C globals, but not generated ghost globals: those remain controlled by
-       the call-order instrumentation. *)
+  method private mutable_globals file =
     List.filter_map
       (function
-        | GVar (vi, _, _) | GVarDecl (vi, _) ->
-          self#havoc_assignable_global ~loc vi
+        | (GVar (vi, _, _) | GVarDecl (vi, _))
+          when not (vi.vghost || Ast_types.is_const vi.vtype) -> Some vi
         | _ -> None)
       file.globals
+    |> List.sort_uniq Cil_datatype.Varinfo.compare
 
-  method private make_havoc_function file =
+  method private havoc_assigns loc vars =
+    List.map
+      (fun vi ->
+        let term = Cil.cvar_to_term ~loc vi in
+        Logic_const.new_identified_term term, FromAny)
+      vars
+
+  method private make_havoc_function file base_name vars =
     let loc = Fileloc.unknown in
-    let name = fresh_global_name file havoc_state_name 0 in
+    let name = fresh_global_name file base_name 0 in
     let typ = Cil_const.(mk_tfun voidType (Some []) false) in
     let vi = Cil.makeGlobalVar ~loc name typ in
     vi.vdefined <- false;
     let behavior =
       Cil.mk_behavior
-        ~assigns:(Writes (self#havoc_assigns file loc))
+        ~assigns:(Writes (self#havoc_assigns loc vars))
         ()
     in
     let spec =
       { (Cil.empty_funspec ()) with spec_behavior = [behavior] }
     in
     (* This declaration has no body on purpose: WP uses its assigns clause as a
-       precise frame and forgets the allowed globals at each harness gap. *)
+       precise frame and forgets the listed globals at each call. *)
     Globals.Functions.add (Declaration (spec, vi, Some [], loc));
     insert_global_before_code file (GFunDecl (Cil.empty_funspec (), vi, loc));
     Ast.mark_as_grown ();
+    generated_havoc_functions <- VarSet.add vi generated_havoc_functions;
     vi
 
   method private harness_call_stmt loc decl =
@@ -474,7 +499,12 @@ class externalCallOrderChecker ispec = object (self)
   method private generate_harnesses file = function
     | EntryOrderCycle _ -> []
     | EntrySchedules schedules ->
-      let havoc_vi = self#make_havoc_function file in
+      let havoc_vi =
+        self#make_havoc_function
+          file
+          havoc_state_name
+          (self#mutable_globals file)
+      in
       let harnesses =
         List.mapi (self#make_harness_function file havoc_vi) schedules
       in
@@ -677,9 +707,26 @@ class externalCallOrderChecker ispec = object (self)
     | None -> None
     | Some (callee_vi, loc) ->
       self#add_call_order_assertions stmt callee_vi loc;
-      Option.map
-        (fun ghost_vi -> ghost_vi, ghost_assignment_stmt ~loc ghost_vi)
-        (self#ghost_var_for_lhs_call callee_vi)
+      let call_stmts =
+        match external_effects with
+        | Some havoc_vi
+          when not stmt.ghost
+            && not (VarSet.mem callee_vi generated_havoc_functions)
+            && not (is_defined_function callee_vi) ->
+          (* Keep labels and gotos on the havoc call, so control flow cannot
+             jump directly to the external call and skip its environment
+             effects. The copied statement retains the original call result. *)
+          let original_call = Cil.mkStmt ~valid_sid:true stmt.skind in
+          stmt.skind <- Instr (Call (None, Var havoc_vi, [], loc));
+          [stmt; original_call]
+        | _ -> [stmt]
+      in
+      let marker =
+        Option.map
+          (fun ghost_vi -> ghost_vi, ghost_assignment_stmt ~loc ghost_vi)
+          (self#ghost_var_for_lhs_call callee_vi)
+      in
+      Some (call_stmts, marker)
 
   method private instrument_block_stmts stmts =
     (* Assertions are attached to the call statement itself, which Frama-C
@@ -690,11 +737,13 @@ class externalCallOrderChecker ispec = object (self)
       | [] -> List.rev acc
       | stmt :: rest ->
         match self#instrument_stmt stmt, rest with
-        | Some (ghost_vi, _), next :: rest'
+        | Some (call_stmts, Some (ghost_vi, _)), next :: rest'
           when self#is_generated_ghost_assignment_to ghost_vi next ->
-          aux (stmt :: acc) (next :: rest')
-        | Some (_, ghost_stmt), _ ->
-          aux (ghost_stmt :: stmt :: acc) rest
+          aux (List.rev_append call_stmts acc) (next :: rest')
+        | Some (call_stmts, Some (_, ghost_stmt)), _ ->
+          aux (ghost_stmt :: List.rev_append call_stmts acc) rest
+        | Some (call_stmts, None), _ ->
+          aux (List.rev_append call_stmts acc) rest
         | None, _ ->
           aux (stmt :: acc) rest
     in
@@ -724,6 +773,8 @@ class externalCallOrderChecker ispec = object (self)
     resolved_constraints <- [];
     entry_schedule <- None;
     ghost_vars <- StringMap.empty;
+    external_effects <- None;
+    generated_havoc_functions <- VarSet.empty;
     generated_harnesses <- [];
     cil_file <- Some (Ast.get ());
     if Option.is_some ispec then begin
@@ -785,6 +836,17 @@ class externalCallOrderChecker ispec = object (self)
     self#log_resolved_constraints constraints;
     self#log_ghost_vars vars;
     self#add_preservation_contracts constraints vars;
+    let mutable_globals = self#mutable_globals file in
+    let escaping_globals = address_taken_globals file in
+    let externally_visible vi =
+      not (Utils.vi_is_static vi) || VarSet.mem vi escaping_globals
+    in
+    (match List.filter externally_visible mutable_globals with
+    | [] -> external_effects <- None
+    | globals ->
+      external_effects <-
+        Some
+          (self#make_havoc_function file external_effects_name globals));
     generated_harnesses <- self#generate_harnesses file schedule;
     self#log_entry_schedule schedule;
     Cil.DoChildren
