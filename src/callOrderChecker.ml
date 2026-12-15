@@ -725,7 +725,7 @@ class externalCallOrderChecker ispec = object (self)
     if List.for_all snd results then Options.Self.result "%s" summary
     else self#print_error summary
 
-  method private run_wp_on_harnesses () =
+  method private run_wp_on_harnesses log_file =
     match generated_harnesses with
     | [] ->
       Options.Self.warning
@@ -752,7 +752,6 @@ class externalCallOrderChecker ispec = object (self)
         let model = generator#model in
         let bhv = [] in
         let prop = [] in
-        let log_file = Options.NfrLogFile.get () in
         Options.Self.feedback
           "Running WP internally on %d generated call-order harness(es); WP output is logged to %s"
           (Cil_datatype.Kf.Set.cardinal harness_kfs)
@@ -935,10 +934,14 @@ class externalCallOrderChecker ispec = object (self)
        project so the user's main project remains available for the rest of the
        VernFR checks and any later Frama-C analyses. *)
     (* Frama-C project copies reset projectified parameters to their defaults.
-       Capture the option while still in the user's project, then use the
-       captured value after switching to the proof project. *)
+       Capture VernFR's and WP's relevant options while still in the user's
+       project, then restore the WP limits in the proof project. *)
     let print_generated_code = Options.PrintCallOrder.get () in
     let prove_call_order = Options.ProveCallOrder.get () in
+    let log_file = Options.NfrLogFile.get () in
+    let timeout = Wp.Wp_parameters.Timeout.get () in
+    let steps = Wp.Wp_parameters.Steps.get () in
+    let procs = Wp.Wp_parameters.Procs.get () in
     let proof_prj =
       File.create_project_from_visitor
         ~last:false
@@ -947,13 +950,14 @@ class externalCallOrderChecker ispec = object (self)
     in
     Project.on proof_prj
       (fun () ->
+        Wp.Wp_parameters.Timeout.set timeout;
+        Wp.Wp_parameters.Steps.set steps;
+        Wp.Wp_parameters.Procs.set procs;
         self#run_in_current_project ();
         self#refresh_cfg ();
         if print_generated_code then
-          self#print_generated_code ())
-      ();
-    if prove_call_order then
-      Project.on proof_prj self#run_wp_on_harnesses
+          self#print_generated_code ();
+        if prove_call_order then self#run_wp_on_harnesses log_file)
       ()
 
   method !vfile file =
