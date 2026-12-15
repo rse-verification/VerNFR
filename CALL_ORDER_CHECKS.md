@@ -170,3 +170,10 @@ The checker currently tracks direct calls to named external functions,
 including CIL's direct-call form for local initialization from a function call.
 Indirect calls through function pointers are outside this call-order check and
 are covered separately by the function-pointer checks.
+
+C does not specify the evaluation order of some expressions containing
+multiple function calls, such as `foo() + bar()`. When Frama-C represents these
+calls as an unspecified sequence, the checker uses the order chosen by
+Frama-C; it does not analyze every order permitted by C. A result involving
+such an expression therefore relies on that chosen order, and another
+permitted order may violate the call-order constraint.

@@ -441,9 +441,9 @@ class externalCallOrderChecker ispec = object (self)
     Cil.mkStmtOneInstr (Call (None, Var havoc_vi, [], loc))
 
   method private harness_body_stmts loc havoc_vi schedule =
-    (* Call the havoc helper between entry points only. The first entry is still
-       reached from the harness initial state, and there is no need to havoc
-       after the last entry because no later call-order assertion can observe it. *)
+    (* Forget ordinary global state before the first entry as well as between
+       entries. The module may have been called before the sequence represented
+       by this harness; there is no need to havoc after the final entry. *)
     let rec aux = function
       | [] -> []
       | [decl] -> [self#harness_call_stmt loc decl]
@@ -452,7 +452,9 @@ class externalCallOrderChecker ispec = object (self)
         self#havoc_call_stmt loc havoc_vi ::
         aux rest
     in
-    aux schedule
+    match schedule with
+    | [] -> []
+    | _ -> self#havoc_call_stmt loc havoc_vi :: aux schedule
 
   method private make_harness_function file havoc_vi index schedule =
     let loc = Fileloc.unknown in
