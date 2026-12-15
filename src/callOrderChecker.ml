@@ -362,25 +362,30 @@ class externalCallOrderChecker ispec = object (self)
     let add_contract _callee_name callee_vi =
       try
         let kf = Globals.Functions.get callee_vi in
-        let loc = callee_vi.vdecl in
-        let post_cond =
-          List.map
-            (fun ghost_vi ->
-              Normal,
-              Logic_const.new_predicate
-                (ghost_var_preserved_predicate ~loc ghost_vi))
-            ghost_vis
-        in
-        let behavior =
-          Cil.mk_behavior
-            ~name:preservation_behavior_name
-            ~post_cond
-            ()
-        in
-        (* Register through Annotations rather than mutating the funspec only:
-           this keeps Frama-C's annotation/property tables consistent, and also
-           makes the generated contract show up in the proof-project printer. *)
-        Annotations.add_behaviors call_order_emitter kf [behavior]
+        (* Defined functions are inlined into the harnesses, so their bodies
+           prove ghost-state preservation directly. Only opaque declarations
+           need a contract for WP to reason across the call. *)
+        if not (Kernel_function.is_definition kf) then begin
+          let loc = callee_vi.vdecl in
+          let post_cond =
+            List.map
+              (fun ghost_vi ->
+                Normal,
+                Logic_const.new_predicate
+                  (ghost_var_preserved_predicate ~loc ghost_vi))
+              ghost_vis
+          in
+          let behavior =
+            Cil.mk_behavior
+              ~name:preservation_behavior_name
+              ~post_cond
+              ()
+          in
+          (* Register through Annotations rather than mutating the funspec only:
+             this keeps Frama-C's annotation/property tables consistent, and also
+             makes the generated contract show up in the proof-project printer. *)
+          Annotations.add_behaviors call_order_emitter kf [behavior]
+        end
       with Not_found ->
         Options.Self.debug ~level:3
           "Skipping ghost-preservation contract for unregistered callee %a"
@@ -480,18 +485,22 @@ class externalCallOrderChecker ispec = object (self)
         Globals.set_entry_point first_harness.svar.vname false);
       harnesses
 
-  method private inline_entry_points_for_wp () =
-    List.iter
-      (fun entry_vi ->
-        try
-          let kf = Globals.Functions.get entry_vi in
-          if Kernel_function.is_definition kf then
-            Inline.InlineCalls.add kf
-        with Not_found ->
-          Options.Self.warning
-            "Cannot inline unknown call-order entry point %a"
-            Printer.pp_varinfo entry_vi)
-      (self#get_entry_vis ());
+  method private inline_defined_functions_for_wp () =
+    (* A call-order check inside a helper must be proved in the context of the
+       harness that reaches it. WP otherwise reasons about the helper through
+       its contract, which loses the call-order ghost state established by its
+       caller. Inline every defined function so those checks stay on the
+       harness execution path. *)
+    let is_harness vi =
+      List.exists
+        (fun harness -> Cil_datatype.Varinfo.equal harness.svar vi)
+        generated_harnesses
+    in
+    Globals.Functions.iter
+      (fun kf ->
+        let vi = Kernel_function.get_vi kf in
+        if Kernel_function.is_definition kf && not (is_harness vi) then
+          Inline.InlineCalls.add kf);
     Inline.inline_calls (Ast.get ())
 
   method private constraint_of_wp_property prop =
@@ -569,7 +578,7 @@ class externalCallOrderChecker ispec = object (self)
       Options.Self.warning
         "No call-order harness was generated; skipping internal WP run"
     | harnesses ->
-      self#inline_entry_points_for_wp ();
+      self#inline_defined_functions_for_wp ();
       let harness_kfs =
         List.fold_left
           (fun acc harness ->
