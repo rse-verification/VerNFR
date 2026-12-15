@@ -458,22 +458,38 @@ class externalCallOrderChecker ispec = object (self)
     generated_havoc_functions <- VarSet.add vi generated_havoc_functions;
     vi
 
-  method private harness_call_stmt loc decl =
+  method private harness_call_stmt harness loc decl =
     let callee_vi = self#vi_from_ispec_decl decl in
-    Cil.mkStmtOneInstr (Call (None, Var callee_vi, [], loc))
+    let callee_kf = Globals.Functions.get callee_vi in
+    let callee = Kernel_function.get_definition callee_kf in
+    (* Use uninitialized locals as arbitrary values for the entry parameters.
+       Strip top-level const so they can be represented as ordinary locals. *)
+    let args =
+      callee.sformals
+      |> List.filter (fun formal -> not formal.vghost)
+      |> List.mapi (fun index formal ->
+           let name =
+             Format.sprintf "__nfr_%s_arg_%d" decl.ispec_fname index
+           in
+           let typ = Ast_types.remove_attributes ["const"] formal.vtype in
+           Cil.evar
+             ~loc
+             (Cil.makeLocalVar harness ~scope:harness.sbody name typ))
+    in
+    Cil.mkStmtOneInstr (Call (None, Var callee_vi, args, loc))
 
   method private havoc_call_stmt loc havoc_vi =
     Cil.mkStmtOneInstr (Call (None, Var havoc_vi, [], loc))
 
-  method private harness_body_stmts loc havoc_vi schedule =
+  method private harness_body_stmts harness loc havoc_vi schedule =
     (* Forget ordinary global state before the first entry as well as between
        entries. The module may have been called before the sequence represented
        by this harness; there is no need to havoc after the final entry. *)
     let rec aux = function
       | [] -> []
-      | [decl] -> [self#harness_call_stmt loc decl]
+      | [decl] -> [self#harness_call_stmt harness loc decl]
       | decl :: rest ->
-        self#harness_call_stmt loc decl ::
+        self#harness_call_stmt harness loc decl ::
         self#havoc_call_stmt loc havoc_vi ::
         aux rest
     in
@@ -487,8 +503,9 @@ class externalCallOrderChecker ispec = object (self)
     let fundec = Cil.emptyFunction name in
     fundec.svar.vdefined <- true;
     let return_stmt = Cil.mkStmt (Return (None, loc)) in
-    fundec.sbody <-
-      Cil.mkBlock (self#harness_body_stmts loc havoc_vi schedule @ [return_stmt]);
+    fundec.sbody <- Cil.mkBlock [];
+    fundec.sbody.bstmts <-
+      self#harness_body_stmts fundec loc havoc_vi schedule @ [return_stmt];
     Cfg.clearCFGinfo ~clear_id:false fundec;
     Cfg.prepareCFG fundec;
     Globals.Functions.add (Definition (fundec, loc));
