@@ -39,8 +39,8 @@ let decl_name decl = decl.ispec_fname
 let ghost_var_name decl =
   "__nfr_" ^ decl_name decl ^ "_called"
 
-(* Map each entry function name to its position in entry_fns, so the stable
-   topological sort can keep the user-written order for unrelated entries. *)
+(* Map each entry function name to its position in entry_fns, so predecessor
+   traversal uses the user-written order whenever entry_order leaves a choice. *)
 let make_entry_positions entries =
   entries
   |> List.mapi (fun idx decl -> decl_name decl, idx)
@@ -58,9 +58,8 @@ let entry_schedule_of_ispec spec =
     StringMap.find (decl_name decl) entry_positions
   in
   (* Vertices are the entry declarations themselves. Equality/hash use the
-     entry function name, while comparison follows the user's entry_fns order so
-     ocamlgraph's stable topological sort keeps unrelated entries deterministic
-     without making the harness order alphabetical. *)
+     entry function name, while comparison follows the user's entry_fns order
+     for deterministic graph operations. *)
   let module EntryVertex = struct
     type t = ispec_decl
 
@@ -300,7 +299,12 @@ let rec generated_predicate = function
               | AInvariant (_, _, { tp_statement = pred; _ }) );
             _ };
         _ } ->
-    Some (pred.pred_name, pred.pred_loc)
+    if
+      List.exists
+        (string_starts_with ~prefix:"nfr_call_order_")
+        pred.pred_name
+    then Some (pred.pred_name, pred.pred_loc)
+    else None
   | Property.IPPropertyInstance { ii_ip; _ } ->
     generated_predicate ii_ip
   | _ -> None
