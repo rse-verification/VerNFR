@@ -269,6 +269,8 @@ let ghost_assignment_stmt ~loc ghost_vi =
 let assertion_name lhs rhs =
   "nfr_call_order_" ^ lhs.ispec_fname ^ "_before_" ^ rhs.ispec_fname
 
+let loop_invariant_name = "nfr_call_order_loop"
+
 let preservation_behavior_name =
   "nfr_call_order_preserves_ghosts"
 
@@ -297,6 +299,23 @@ let ghost_var_called_predicate ~loc lhs rhs ghost_vi =
     ~loc
     ~names:[assertion_name lhs rhs]
     (Req, ghost_term, one)
+
+let flag_is_set ~loc flag_term =
+  Logic_const.prel ~loc (Req, flag_term, Logic_const.tinteger ~loc 1)
+
+(* Called flags are monotone. Make that fact explicit at loop heads, where WP
+   otherwise forgets the relationship between the flag on entry and later
+   iterations. *)
+let loop_invariant ~loc ghost_vi =
+  let current = Cil.cvar_to_term ~loc ghost_vi in
+  let at_entry = Logic_const.tat ~loc (current, BuiltinLabel LoopEntry) in
+  let pred =
+    { (Logic_const.pimplies ~loc
+         (flag_is_set ~loc at_entry, flag_is_set ~loc current)) with
+      pred_name = [loop_invariant_name] }
+  in
+  Logic_const.new_code_annotation
+    (AInvariant ([], true, Logic_const.toplevel_predicate pred))
 
 (* External callees are specified only by declarations in the module under
    verification. To reason across such calls, WP needs a frame condition for
@@ -357,6 +376,10 @@ class externalCallOrderChecker ispec = object (self)
         constraints
     in
     StringMap.map (make_ghost_call_var file) lhs_decls
+
+  method private ghost_vis =
+    StringMap.bindings ghost_vars
+    |> List.map (fun (_, ghost_var) -> ghost_var.ghost_vi)
 
   method private log_ghost_vars vars =
     StringMap.iter
@@ -769,6 +792,13 @@ class externalCallOrderChecker ispec = object (self)
       (fun constraint_ -> Utils.viEq callee_vi constraint_.rhs_vi)
       resolved_constraints
 
+  method private add_code_annot stmt annot =
+    Annotations.add_code_annot
+      call_order_emitter
+      ?kf:self#current_kf
+      stmt
+      annot
+
   method private ghost_var_for_lhs_call callee_vi =
     List.find_map
       (fun constraint_ ->
@@ -798,11 +828,7 @@ class externalCallOrderChecker ispec = object (self)
                 (AAssert
                   ([], Logic_const.toplevel_predicate ~kind:Check pred))
             in
-            match self#current_kf with
-            | Some kf ->
-              Annotations.add_code_annot call_order_emitter ~kf stmt annot
-            | None ->
-              Annotations.add_code_annot call_order_emitter stmt annot)
+            self#add_code_annot stmt annot)
         (self#constraints_with_rhs callee_vi)
 
   method private is_generated_ghost_assignment_to ghost_vi stmt =
@@ -968,4 +994,14 @@ class externalCallOrderChecker ispec = object (self)
         if List.length original_stmts <> List.length block.bstmts then
           Ast.mark_as_changed ();
         block)
+
+  method! vstmt_aux stmt =
+    (match stmt.skind with
+    | Loop (_, _, loc, _, _) ->
+      List.iter
+        (fun ghost_vi ->
+          self#add_code_annot stmt (loop_invariant ~loc ghost_vi))
+        self#ghost_vis
+    | _ -> ());
+    Cil.DoChildren
 end
