@@ -671,7 +671,7 @@ class externalCallOrderChecker ispec = object (self)
         else None)
       resolved_constraints
 
-  method private add_call_order_assertions stmt callee_vi loc =
+  method private add_call_order_checks stmt callee_vi loc =
     if not (Annotations.has_code_annot ~emitter:call_order_emitter stmt) then
       List.iter
         (fun constraint_ ->
@@ -686,8 +686,11 @@ class externalCallOrderChecker ispec = object (self)
                 ghost_vi
             in
             let annot =
+              (* A failed check must not become an assumption after this call,
+                 or later call-order violations could be hidden. *)
               Logic_const.new_code_annotation
-                (AAssert ([], Logic_const.toplevel_predicate pred))
+                (AAssert
+                  ([], Logic_const.toplevel_predicate ~kind:Check pred))
             in
             match self#current_kf with
             | Some kf ->
@@ -706,7 +709,7 @@ class externalCallOrderChecker ispec = object (self)
     match direct_call_varinfo stmt with
     | None -> None
     | Some (callee_vi, loc) ->
-      self#add_call_order_assertions stmt callee_vi loc;
+      self#add_call_order_checks stmt callee_vi loc;
       let call_stmts =
         match external_effects with
         | Some havoc_vi
