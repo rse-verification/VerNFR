@@ -46,34 +46,40 @@ The checker then instruments direct calls:
    /*@ ghost __nfr_foo_called = 1; */
    ```
 
-2. Before every direct call to the right-hand function, it asserts that the
-   flag has already been set.
+2. Before every direct call to the right-hand function, it checks that the flag
+   has already been set.
 
    ```c
-   /*@ assert
+   /*@ check
          vernfr_call_order: nfr_call_order_foo_before_bar:
            __nfr_foo_called == 1;
    */
    bar();
    ```
 
-3. It adds preservation contracts to the external functions in the constraint,
-   so WP can assume those calls do not change the generated ghost flags.
+3. It inlines defined functions, so calls in helpers are checked in the
+   harness context. Opaque external function declarations get preservation
+   contracts so WP can assume those calls do not change generated ghost flags.
 
 4. It computes every topological order of the module entry points allowed by
    `entry_order`. Each allowed entry-point schedule gets a generated harness.
 
-5. In each harness, the checker calls the entry points in that schedule and
-   inserts a generated havoc function between entry-point calls. The havoc
-   function models ordinary global-state changes that may be caused by the
-   surrounding system, while preserving the generated call-order ghost state.
+5. Each harness calls the entry points in its schedule, with a generated havoc
+   function before the first entry and between entries. This models ordinary
+   global-state changes between calls while preserving generated call-order
+   ghost state. Calls to opaque external functions are preceded by havoc for
+   globals that other modules can access.
 
-6. WP is run on the generated harnesses. If any generated assertion cannot be
-   proved, VernFR reports the corresponding `external_call_order` constraint.
+6. Loop invariants state that a called flag set on loop entry remains set.
+   Entry-point parameters are supplied as arbitrary harness locals. WP is run
+   on the generated harnesses, and VernFR reports only generated call-order
+   checks and loop invariants. Checks reached by multiple harnesses are
+   reported once per source location and fail if any harness cannot prove them.
 
 The generated code is kept in a private Frama-C project, so it does not pollute
 the user's main project. The `-nfr-call-order-print` option prints that private
-proof program for debugging and tests.
+proof program for debugging and tests. The internal WP run uses
+`-nfr-logfile`, `-wp-timeout`, `-wp-steps`, and `-wp-par` from the command line.
 
 ## User ACSL Annotations
 
@@ -156,9 +162,9 @@ void f_main(void) {
 }
 ```
 
-The generated assertion before `bar()` requires `__nfr_foo_called == 1`, but
-the flag is still `0` at that point in the harness. WP therefore cannot prove
-the generated assertion, and VernFR reports:
+The generated check before `bar()` requires `__nfr_foo_called == 1`, but the
+flag is still `0` at that point in the harness. WP therefore cannot prove the
+check, and VernFR reports:
 
 ```text
 Call-order constraint foo < bar was not proved
@@ -173,18 +179,23 @@ declared entry-order assumptions and generates one harness per schedule.
 This matters because an external call-order guarantee must hold for every entry
 sequence that the interface specification allows. If `entry_order` contains a
 cycle, no meaningful harness order exists, so the checker reports the cycle
-instead of generating harnesses.
+instead of generating harnesses. The number of harnesses can grow factorially
+when many entry points are unordered, because each permitted topological order
+is checked.
 
 ## Current Scope
 
 The checker currently tracks direct calls to named external functions,
 including CIL's direct-call form for local initialization from a function call.
-Indirect calls through function pointers are outside this call-order check and
-are covered separately by the function-pointer checks.
+Calls through function pointers, recursive or variadic calls that remain after
+inlining, undefined entry points, and harnesses WP cannot analyze are reported
+as unverified. Entry points with parameters are called with arbitrary values.
+The checker reports each failed call-order check at most once per source
+location, even when several generated harnesses reach it.
 
 C does not specify the evaluation order of some expressions containing
-multiple function calls, such as `foo() + bar()`. When Frama-C represents these
-calls as an unspecified sequence, the checker uses the order chosen by
-Frama-C; it does not analyze every order permitted by C. A result involving
-such an expression therefore relies on that chosen order, and another
-permitted order may violate the call-order constraint.
+multiple function calls, such as `foo() + bar()`. For these expressions, the
+checker converts Frama-C's `UnspecifiedSequence` into a block and instruments
+the calls in the order Frama-C chooses. The checker therefore verifies
+Frama-C's assumed order; it does not check every evaluation order permitted by
+C, so another permitted order may still violate a call-order constraint.

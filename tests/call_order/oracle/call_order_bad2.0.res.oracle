@@ -2,7 +2,7 @@
 [nfr] Parsed ispec successfully!
 [nfr] Running whiteListFunCallsChecker
 [nfr] Running externalCallOrderChecker
-[nfr] Running WP internally on 3 generated call-order harness(es); WP output is logged to nfr-log.txt
+[nfr] Running WP internally on 2 generated call-order harness(es); WP output is logged to nfr-log.txt
 [nfr] Warning: Call-order constraint configure < calibrate was not proved (at call_order_bad2.c:13)
 [nfr] Warning: Call-order constraint power_on < configure was not proved (at call_order_bad2.c:14)
 [nfr] Warning: Call-order constraint power_on < power_off was not proved (at call_order_bad2.c:22)

@@ -3,8 +3,8 @@
    STDOPT: +"-nfr-ispec single_entry.is" +"-nfr-external-call-order" +"-keep-unused-functions" +"all" +"-keep-unused-types"
 */
 
-/* Test: several calls in one expression. Only the first call to bar_value, which
-   Frama-C evaluates before foo_value, violates foo_value < bar_value. */
+/* Test calls in an expression with unspecified C evaluation order. The
+   checker instruments them in the order chosen by Frama-C. */
 
 #include "extern_defs.h"
 

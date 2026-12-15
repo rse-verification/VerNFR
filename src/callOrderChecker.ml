@@ -1036,6 +1036,11 @@ class externalCallOrderChecker ispec = object (self)
 
   method! vstmt_aux stmt =
     (match stmt.skind with
+    | UnspecifiedSequence seq ->
+      (* CIL keeps calls from expressions such as "foo() + bar()" in an
+         UnspecifiedSequence. Turn it into a block so the normal block
+         instrumentation visits those calls in Frama-C's chosen order. *)
+      stmt.skind <- Block (Cil.block_from_unspecified_sequence seq)
     | Loop (_, _, loc, _, _) ->
       List.iter
         (fun ghost_vi ->

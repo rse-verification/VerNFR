@@ -20,19 +20,21 @@ Entry points:
   set by earlier entry-point calls, but can rely on constants.
 - `repeated_entry_bad.c` violates the order only in the second call to an entry
   point.
-- `entry_order_empty.c`, `entry_order_cycle.c`, and `entry_order_many.c` cover
-  harness generation for different `entry_order` constraints.
+- `entry_order_empty.c` and `entry_order_cycle.c` cover empty and cyclic
+  `entry_order` specifications.
 - `entry_params.c` has entry points with parameters.
 - `entry_undefined.c` lacks definitions for some entry points.
 
 Function bodies:
 
 - `helper_good.c` and `helper_bad.c` call external functions in static helpers.
+- `expression_calls.c` has multiple calls in an expression with unspecified C
+  evaluation order; the checker uses the order chosen by Frama-C.
 - `loop_good.c` and `loop_bad.c` call external functions in loops.
-- `expression_calls.c` has several calls in one expression.
 - `external_effects_bad.c` depends on variables that external functions may
   change.
-- `user_annotations_bad.c` has ACSL annotations that must not hide a violation.
+- `user_annotations_bad.c` checks that annotations are ignored by default and
+  can be retained with `-nfr-call-order-keep-annotations`.
 - `goto_loop.c` and `unsupported_calls.c` contain unsupported code, which must be
   reported.
 

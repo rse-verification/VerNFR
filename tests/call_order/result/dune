@@ -317,48 +317,6 @@
   (deps (alias "simple_call_order_bad.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
-; TEST FILE "entry_order_many.c"
-(alias (name "entry_order_many.wtests")
-  (deps (alias "entry_order_many.0.exec.wtests"))) ; to performs all sub-tests related to a file
-(alias (name "entry_order_many.c")
-  (deps (alias "entry_order_many.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
-(rule ; TEST #0 OF TEST FILE tests/call_order/entry_order_many.c
-  (alias "entry_order_many.0.exec.wtests")
-  (targets "entry_order_many.0.err.log" "entry_order_many.0.res.log"  )
-  (deps "entry_order_many.0.exec.wtests" "../oracle/entry_order_many.0.res.oracle" "../oracle/entry_order_many.0.err.oracle"  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_many.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"" ))
-)
-(rule ; REPRODUCE TEST #0 OF TEST FILE "entry_order_many.c"
-  (alias "entry_order_many.0.exec")
-  (deps  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (with-accepted-exit-codes 0 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
-)
-(rule ; SHOW TEST COMMAND #0 OF TEST FILE "entry_order_many.c"
-  (alias "entry_order_many.0.exec.show")
-  (deps  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"'"))
-)
-(rule
-  (alias "entry_order_many.0.exec.diff")
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (diff "../oracle/entry_order_many.0.res.oracle" "entry_order_many.0.res.log"))
-)
-(rule
-  (alias "entry_order_many.0.exec.diff")
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (diff "../oracle/entry_order_many.0.err.oracle" "entry_order_many.0.err.log"))
-)
-(alias (name "entry_order_many.diff")
-  (deps (alias "entry_order_many.0.exec.diff"))
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-)
-(alias (name "runtest_config")
-  (deps (alias "entry_order_many.diff"))
-  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-)
 ; TEST FILE "helper_bad.c"
 (alias (name "helper_bad.wtests")
   (deps (alias "helper_bad.0.exec.wtests"))) ; to performs all sub-tests related to a file
@@ -643,6 +601,22 @@
   (deps (alias "loop_good.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
+(alias (name disabled_runtest)
+  (deps (alias disabled_runtest_config)))
+(alias (name runtest)
+  (deps (alias disabled_runtest)))
+(alias (name runtest_config)
+  (deps (alias disabled_runtest_config)))
+(rule ; Warns when some test conditions are disabled
+  (alias disabled_runtest_config)
+  (deps (universe))
+  (enabled_if (or false  (not %{lib-available:frama-c-vernfr.core}) (not %{lib-available:frama-c-wp.core})))
+  (action (progn (echo "WARNING: Enabling conditions of some tests are false for @tests/call_order/runtest_config\n")
+                 (echo "- \%{lib-available:frama-c-vernfr.core}: " %{lib-available:frama-c-vernfr.core} "\n")
+                 (echo "- \%{lib-available:frama-c-wp.core}: " %{lib-available:frama-c-wp.core} "\n")
+  ))
+)
+
 ; TEST FILE "entry_undefined.c"
 (alias (name "entry_undefined.wtests")
   (deps (alias "entry_undefined.0.exec.wtests"))) ; to performs all sub-tests related to a file
@@ -687,9 +661,9 @@
 )
 ; TEST FILE "user_annotations_bad.c"
 (alias (name "user_annotations_bad.wtests")
-  (deps (alias "user_annotations_bad.0.exec.wtests"))) ; to performs all sub-tests related to a file
+  (deps (alias "user_annotations_bad.0.exec.wtests")(alias "user_annotations_bad.1.exec.wtests"))) ; to performs all sub-tests related to a file
 (alias (name "user_annotations_bad.c")
-  (deps (alias "user_annotations_bad.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
+  (deps (alias "user_annotations_bad.0.exec")(alias "user_annotations_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/user_annotations_bad.c
   (alias "user_annotations_bad.0.exec.wtests")
   (targets "user_annotations_bad.0.err.log" "user_annotations_bad.0.res.log"  )
@@ -721,6 +695,43 @@
 )
 (alias (name "user_annotations_bad.diff")
   (deps (alias "user_annotations_bad.0.exec.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(alias (name "runtest_config")
+  (deps (alias "user_annotations_bad.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(rule ; TEST #1 OF TEST FILE tests/call_order/user_annotations_bad.c
+  (alias "user_annotations_bad.1.exec.wtests")
+  (targets "user_annotations_bad.1.err.log" "user_annotations_bad.1.res.log"  )
+  (deps "user_annotations_bad.1.exec.wtests" "../oracle/user_annotations_bad.1.res.oracle" "../oracle/user_annotations_bad.1.err.oracle"  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (run frama-c-wtests -brief "user_annotations_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.log\" 2> \"user_annotations_bad.1.err.log\"" ))
+)
+(rule ; REPRODUCE TEST #1 OF TEST FILE "user_annotations_bad.c"
+  (alias "user_annotations_bad.1.exec")
+  (deps  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-accepted-exit-codes 0 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types")))
+)
+(rule ; SHOW TEST COMMAND #1 OF TEST FILE "user_annotations_bad.c"
+  (alias "user_annotations_bad.1.exec.show")
+  (deps  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.log\" 2> \"user_annotations_bad.1.err.log\"'"))
+)
+(rule
+  (alias "user_annotations_bad.1.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/user_annotations_bad.1.res.oracle" "user_annotations_bad.1.res.log"))
+)
+(rule
+  (alias "user_annotations_bad.1.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/user_annotations_bad.1.err.oracle" "user_annotations_bad.1.err.log"))
+)
+(alias (name "user_annotations_bad.diff")
+  (deps (alias "user_annotations_bad.1.exec.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
 (alias (name "runtest_config")
@@ -1448,19 +1459,3 @@
   (deps (alias "entry_params.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
-(alias (name disabled_runtest)
-  (deps (alias disabled_runtest_config)))
-(alias (name runtest)
-  (deps (alias disabled_runtest)))
-(alias (name runtest_config)
-  (deps (alias disabled_runtest_config)))
-(rule ; Warns when some test conditions are disabled
-  (alias disabled_runtest_config)
-  (deps (universe))
-  (enabled_if (or false  (not %{lib-available:frama-c-vernfr.core}) (not %{lib-available:frama-c-wp.core})))
-  (action (progn (echo "WARNING: Enabling conditions of some tests are false for @tests/call_order/runtest_config\n")
-                 (echo "- \%{lib-available:frama-c-vernfr.core}: " %{lib-available:frama-c-vernfr.core} "\n")
-                 (echo "- \%{lib-available:frama-c-wp.core}: " %{lib-available:frama-c-wp.core} "\n")
-  ))
-)
-
