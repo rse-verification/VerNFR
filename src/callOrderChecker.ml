@@ -170,6 +170,11 @@ let string_ends_with ~suffix s =
   let len = String.length s in
   len >= suffix_len && String.sub s (len - suffix_len) suffix_len = suffix
 
+let predicate_has_name expected names =
+  List.exists
+    (fun name -> name = expected || string_ends_with ~suffix:expected name)
+    names
+
 let string_for_all pred s =
   let rec loop i =
     i = String.length s || (pred s.[i] && loop (i + 1))
@@ -280,17 +285,18 @@ let havoc_state_name =
 let external_effects_name =
   "__nfr_external_effects"
 
-let rec assertion_names_of_property = function
+let rec generated_predicate = function
   | Property.IPCodeAnnot
       { ica_ca =
           { annot_content =
-              AAssert (_, { tp_statement = { pred_name; _ }; _ });
+              ( AAssert (_, { tp_statement = pred; _ })
+              | AInvariant (_, _, { tp_statement = pred; _ }) );
             _ };
         _ } ->
-    pred_name
+    Some (pred.pred_name, pred.pred_loc)
   | Property.IPPropertyInstance { ii_ip; _ } ->
-    assertion_names_of_property ii_ip
-  | _ -> []
+    generated_predicate ii_ip
+  | _ -> None
 
 let ghost_var_called_predicate ~loc lhs rhs ghost_vi =
   let ghost_term = Cil.cvar_to_term ~loc ghost_vi in
@@ -662,74 +668,62 @@ class externalCallOrderChecker ispec = object (self)
               harness.svar.vname))
       generated_harnesses
 
-  method private constraint_of_wp_property prop =
-    (* Annotations.add_code_annot prefixes generated predicate names with the
-       emitter name. Match by suffix so "vernfr_call_order_<assertion-name>"
-       still maps back to the original order constraint. *)
-    let names = assertion_names_of_property prop in
-    List.find_opt
-      (fun constraint_ ->
-        let expected =
-          assertion_name constraint_.lhs_decl constraint_.rhs_decl
-        in
-        List.exists
-          (fun name -> name = expected || string_ends_with ~suffix:expected name)
-          names)
-      resolved_constraints
-
-  method private report_failed_wp_goal status goal prop =
-    match self#constraint_of_wp_property prop with
-    | Some constraint_ ->
-      self#print_error
-        (Format.asprintf
-          "Call-order constraint %s < %s was not proved (%s, WP goal %s: %a)"
-          constraint_.lhs_decl.ispec_fname
-          constraint_.rhs_decl.ispec_fname
-          status
-          (Wp.Wpo.get_gid goal)
-          Property.short_pretty prop)
-    | None ->
-      self#print_error
-        (Format.asprintf
-          "Generated call-order harness goal was not proved (%s, WP goal %s: %a)"
-          status
-          (Wp.Wpo.get_gid goal)
-          Property.short_pretty prop)
-
   method private report_wp_results goals =
-    let proved = ref 0 in
-    let failed = ref [] in
-    let unknown = ref [] in
+    (* A check can have one WP goal per generated harness. Aggregate those
+       goals by predicate and source location, and report the call site once. *)
+    let results = Hashtbl.create 17 in
     Bag.iter
       (fun goal ->
-        match Wp.Wpo.get_proof goal with
-        | `Passed, _ -> incr proved
-        | `Failed, prop -> failed := (goal, prop) :: !failed
-        | `Unknown, prop -> unknown := (goal, prop) :: !unknown)
+        match generated_predicate (Wp.Wpo.get_property goal) with
+        | None -> ()
+        | Some key ->
+          let proved = fst (Wp.Wpo.get_proof goal) = `Passed in
+          let previous =
+            Option.value ~default:true (Hashtbl.find_opt results key)
+          in
+          Hashtbl.replace results key (proved && previous))
       goals;
-    let failed = List.rev !failed in
-    let unknown = List.rev !unknown in
-    let total = !proved + List.length failed + List.length unknown in
-    if failed = [] && unknown = [] then
-      Options.Self.result
-        "Call-order WP proved %d/%d generated harness goal(s)"
-        !proved
-        total
-    else begin
-      List.iter
-        (fun (goal, prop) ->
-          self#report_failed_wp_goal "failed" goal prop)
-        failed;
-      List.iter
-        (fun (goal, prop) ->
-          self#report_failed_wp_goal "unknown" goal prop)
-        unknown;
-      self#print_error
-        (Format.asprintf
-          "Call-order WP proved %d/%d generated harness goal(s)"
-          !proved
-          total)
-    end
+    let results =
+      Hashtbl.fold (fun key proved acc -> (key, proved) :: acc) results []
+      |> List.sort
+        (fun ((names1, loc1), _) ((names2, loc2), _) ->
+          match Fileloc.compare loc1 loc2 with
+          | 0 -> compare names1 names2
+          | c -> c)
+    in
+    let is_invariant ((names, _), _) =
+      predicate_has_name loop_invariant_name names
+    in
+    let invariants, checks = List.partition is_invariant results in
+    List.iter
+      (fun ((_, loc), proved) ->
+        if not proved then
+          self#print_error ~loc
+            "Could not prove that the loop preserves the call-order state")
+      invariants;
+    List.iter
+      (fun ((names, loc), proved) ->
+        if not proved then
+          List.iter
+            (fun constraint_ ->
+              let expected =
+                assertion_name constraint_.lhs_decl constraint_.rhs_decl
+              in
+              if predicate_has_name expected names then
+                self#print_error ~loc
+                  (Format.asprintf
+                    "Call-order constraint %s < %s was not proved"
+                    constraint_.lhs_decl.ispec_fname
+                    constraint_.rhs_decl.ispec_fname))
+            resolved_constraints)
+      checks;
+    let proved = List.length (List.filter snd checks) in
+    let total = List.length checks in
+    let summary =
+      Format.asprintf "Call-order WP proved %d/%d call-order check(s)" proved total
+    in
+    if List.for_all snd results then Options.Self.result "%s" summary
+    else self#print_error summary
 
   method private run_wp_on_harnesses () =
     match generated_harnesses with
@@ -756,14 +750,14 @@ class externalCallOrderChecker ispec = object (self)
         let fct = Wp.Wp_parameters.Fct_list harness_kfs in
         let generator = Wp.Generator.create () in
         let model = generator#model in
-        let bhv = Wp.Wp_parameters.Behaviors.get () in
-        let prop = Wp.Wp_parameters.Properties.get () in
+        let bhv = [] in
+        let prop = [] in
         let log_file = Options.NfrLogFile.get () in
         Options.Self.feedback
           "Running WP internally on %d generated call-order harness(es); WP output is logged to %s"
           (Cil_datatype.Kf.Set.cardinal harness_kfs)
           log_file;
-        let goals =
+        let all_goals, goals =
           (* WP and the kernel may emit quite a bit of progress/spec-generation
              output while building and proving the harness VCs. Keep that noise
              in VernFR's log file; after the run, report only the structured
@@ -774,11 +768,17 @@ class externalCallOrderChecker ispec = object (self)
             (fun () ->
               Ast.compute ();
               Wp.WpTarget.compute model ~fct ~bhv ~prop ();
-              let goals = generator#compute_main ~fct ~bhv ~prop () in
+              let all_goals = generator#compute_main ~fct ~bhv ~prop () in
+              let goals =
+                Bag.filter
+                  (fun goal ->
+                    generated_predicate (Wp.Wpo.get_property goal) <> None)
+                  all_goals
+              in
               Wp.Register.do_wp_proofs goals;
-              goals)
+              all_goals, goals)
         in
-        self#report_skipped_harnesses goals;
+        self#report_skipped_harnesses all_goals;
         self#report_wp_results goals
       end
 
