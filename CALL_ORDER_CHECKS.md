@@ -75,6 +75,17 @@ The generated code is kept in a private Frama-C project, so it does not pollute
 the user's main project. The `-nfr-call-order-print` option prints that private
 proof program for debugging and tests.
 
+## User ACSL Annotations
+
+By default, the call-order proof removes user ACSL annotations from its private
+project. WP can use assertions, function contracts, loop invariants, and axioms
+as hypotheses; an unproved or admitted annotation could otherwise hide a
+call-order violation. The user's main Frama-C project is not changed.
+
+Pass `-nfr-call-order-keep-annotations` to keep user annotations in the
+call-order proof. In that mode, the result relies on those annotations and WP
+may use them as hypotheses.
+
 ## Simple Example
 
 The test specification `tests/call_order/simple_call_order.is` declares two

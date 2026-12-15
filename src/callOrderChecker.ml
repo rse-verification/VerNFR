@@ -266,6 +266,39 @@ let address_taken_globals file =
   Visitor.visitFramacFileSameGlobals visitor file;
   !vars
 
+(* WP may use user assertions, contracts, loop invariants, and axioms as
+   hypotheses. Remove them from the private call-order proof project by default
+   so they cannot hide a call-order violation. *)
+let remove_user_annotations () =
+  Annotations.fold_all_code_annot
+    (fun stmt emitter annot acc -> (stmt, emitter, annot) :: acc) []
+  |> List.iter
+    (fun (stmt, emitter, annot) ->
+      Annotations.remove_code_annot emitter stmt annot);
+  Globals.Functions.iter
+    (fun kf ->
+      let collect fold = fold (fun emitter x acc -> (emitter, x) :: acc) kf [] in
+      collect Annotations.fold_complete
+      |> List.iter (fun (emitter, x) ->
+           Annotations.remove_complete emitter kf x);
+      collect Annotations.fold_disjoint
+      |> List.iter (fun (emitter, x) ->
+           Annotations.remove_disjoint emitter kf x);
+      collect Annotations.fold_decreases
+      |> List.iter (fun (emitter, _) ->
+           Annotations.remove_decreases emitter kf);
+      collect Annotations.fold_terminates
+      |> List.iter (fun (emitter, _) ->
+           Annotations.remove_terminates emitter kf);
+      collect Annotations.fold_behaviors_by_emitter
+      |> List.iter (fun (emitter, behavior) ->
+           Annotations.remove_behavior ~force:true emitter kf behavior));
+  Annotations.fold_global
+    (fun emitter annot acc -> (emitter, annot) :: acc)
+    []
+  |> List.iter (fun (emitter, annot) ->
+       Annotations.remove_global emitter annot)
+
 let ghost_assignment_stmt ~loc ghost_vi =
   Cil.mkStmtOneInstr
     ~ghost:true
@@ -898,7 +931,7 @@ class externalCallOrderChecker ispec = object (self)
           "The entry_order specification contains a cycle involving: %s"
           (String.concat ", " (List.map (fun d -> d.ispec_fname) cyclic)))
 
-  method private run_in_current_project () =
+  method private run_in_current_project keep_user_annotations =
     (* This method assumes Project.current () is already the private call-order
        proof project. Inside that sandbox the checker can use the same in-place
        visitor style as the rest of VernFR without polluting the user's main
@@ -911,6 +944,7 @@ class externalCallOrderChecker ispec = object (self)
     generated_havoc_functions <- VarSet.empty;
     generated_harnesses <- [];
     cil_file <- Some (Ast.get ());
+    if not keep_user_annotations then remove_user_annotations ();
     if Option.is_some ispec then begin
       self#make_entry_vis ();
       self#make_callable_vis ()
@@ -938,6 +972,7 @@ class externalCallOrderChecker ispec = object (self)
        project, then restore the WP limits in the proof project. *)
     let print_generated_code = Options.PrintCallOrder.get () in
     let prove_call_order = Options.ProveCallOrder.get () in
+    let keep_user_annotations = Options.KeepCallOrderAnnotations.get () in
     let log_file = Options.NfrLogFile.get () in
     let timeout = Wp.Wp_parameters.Timeout.get () in
     let steps = Wp.Wp_parameters.Steps.get () in
@@ -953,7 +988,7 @@ class externalCallOrderChecker ispec = object (self)
         Wp.Wp_parameters.Timeout.set timeout;
         Wp.Wp_parameters.Steps.set steps;
         Wp.Wp_parameters.Procs.set procs;
-        self#run_in_current_project ();
+        self#run_in_current_project keep_user_annotations;
         self#refresh_cfg ();
         if print_generated_code then
           self#print_generated_code ();

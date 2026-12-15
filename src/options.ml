@@ -148,6 +148,12 @@ module ProveCallOrder = Self.True
   let help = "when on (on by default), runs WP internally on generated external call-order harnesses"
 end)
 
+module KeepCallOrderAnnotations = Self.False
+(struct
+  let option_name = "-nfr-call-order-keep-annotations"
+  let help = "when on (off by default), keeps user ACSL annotations as hypotheses in external call-order proofs"
+end)
+
 
 module CheckAll = Self.False
 (struct
