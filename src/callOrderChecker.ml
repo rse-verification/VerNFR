@@ -148,33 +148,6 @@ let predicate_has_name expected names =
     (fun name -> name = expected || string_ends_with ~suffix:expected name)
     names
 
-let string_for_all pred s =
-  let rec loop i =
-    i = String.length s || (pred s.[i] && loop (i + 1))
-  in
-  loop 0
-
-let is_generated_ghost_name base name =
-  name = base ||
-  let prefix = base ^ "_" in
-  if not (string_starts_with ~prefix name) then false
-  else
-    let suffix =
-      String.sub name (String.length prefix) (String.length name - String.length prefix)
-    in
-    suffix <> "" && string_for_all (fun c -> '0' <= c && c <= '9') suffix
-
-(* Frama-C can run the plugin again after a -then. Reuse an already-generated
-   ghost global so repeated runs do not produce __nfr_foo_called_1, _2, ... *)
-let find_existing_ghost_var file decl =
-  let base = ghost_var_name decl in
-  List.find_map
-    (function
-      | GVar (vi, _, _) when vi.vghost && is_generated_ghost_name base vi.vname ->
-        Some { watched_decl = decl; ghost_vi = vi }
-      | _ -> None)
-    file.globals
-
 let rec fresh_global_name file base idx =
   let candidate =
     if idx = 0 then base else Format.sprintf "%s_%d" base idx
@@ -194,20 +167,17 @@ let insert_global_before_code file global =
   file.globals <- insert [] file.globals
 
 let make_ghost_call_var file decl =
-  match find_existing_ghost_var file decl with
-  | Some var -> var
-  | None ->
-    let loc = Fileloc.unknown in
-    let name = fresh_global_name file (ghost_var_name decl) 0 in
-    let init = { init = Some (CInit (Cil.makeZeroInit ~loc Cil_const.intType)) } in
-    let vi = Cil.makeGlobalVar ~ghost:true ~loc name Cil_const.intType in
-    vi.vdefined <- true;
-    (* Update both the visible AST and Frama-C's global variable table; plugins
-       that query Globals.Vars should see the generated ghost as a normal global. *)
-    Globals.Vars.add vi init;
-    insert_global_before_code file (GVar (vi, init, loc));
-    Ast.mark_as_grown ();
-    { watched_decl = decl; ghost_vi = vi }
+  let loc = Fileloc.unknown in
+  let name = fresh_global_name file (ghost_var_name decl) 0 in
+  let init = { init = Some (CInit (Cil.makeZeroInit ~loc Cil_const.intType)) } in
+  let vi = Cil.makeGlobalVar ~ghost:true ~loc name Cil_const.intType in
+  vi.vdefined <- true;
+  (* Update both the visible AST and Frama-C's global variable table; plugins
+     that query Globals.Vars should see the generated ghost as a normal global. *)
+  Globals.Vars.add vi init;
+  insert_global_before_code file (GVar (vi, init, loc));
+  Ast.mark_as_grown ();
+  { watched_decl = decl; ghost_vi = vi }
 
 (* Keep call-site matching deliberately simple: only direct calls to named
    functions are relevant for these first-order call-order constraints. CIL
@@ -336,7 +306,7 @@ let loop_invariant ~loc ghost_vi =
 
 (* External callees are specified only by declarations in the module under
    verification. To reason across such calls, WP needs a frame condition for
-   the generated ghost flags: unless VernFR itself sets a flag after an lhs
+   the generated ghost flags: unless VerNFR itself sets a flag after an lhs
    call, ordinary calls must preserve the whole generated call-order state. *)
 let ghost_var_preserved_predicate ~loc ghost_vi =
   let current = Cil.cvar_to_term ~loc ghost_vi in
@@ -618,12 +588,17 @@ class externalCallOrderChecker ispec = object (self)
         (fun harness -> Cil_datatype.Varinfo.equal harness.svar vi)
         generated_harnesses
     in
-    Globals.Functions.iter
-      (fun kf ->
-        let vi = Kernel_function.get_vi kf in
-        if Kernel_function.is_definition kf && not (is_harness vi) then
-          Inline.InlineCalls.add kf);
-    Inline.inline_calls (Ast.get ())
+    (* Frama-C performs the inlining as soon as the parameter changes. Set it
+       only once: every further run would inline the remaining recursive calls
+       again, which grows exponentially. *)
+    Globals.Functions.fold
+      (fun kf acc ->
+        if Kernel_function.is_definition kf
+          && not (is_harness (Kernel_function.get_vi kf))
+        then Cil_datatype.Kf.Set.add kf acc
+        else acc)
+      Cil_datatype.Kf.Set.empty
+    |> Inline.InlineCalls.set
 
   method private report_unsupported_calls () =
     let reported = ref [] in
@@ -770,11 +745,11 @@ class externalCallOrderChecker ispec = object (self)
           "Running WP internally on %d generated call-order harness(es); WP output is logged to %s"
           (Cil_datatype.Kf.Set.cardinal harness_kfs)
           log_file;
-        let all_goals, goals =
+        let run_wp () =
           (* WP and the kernel may emit quite a bit of progress/spec-generation
              output while building and proving the harness VCs. Keep that noise
-             in VernFR's log file; after the run, report only the structured
-             call-order result through VernFR diagnostics. *)
+             in VerNFR's log file; after the run, report only the structured
+             call-order result through VerNFR diagnostics. *)
           Utils.exec_with_redirected_stdout
             ~announce:false
             log_file
@@ -791,8 +766,16 @@ class externalCallOrderChecker ispec = object (self)
               Wp.Register.do_wp_proofs goals;
               all_goals, goals)
         in
-        self#report_skipped_harnesses all_goals;
-        self#report_wp_results goals
+        match run_wp () with
+        | all_goals, goals ->
+          self#report_skipped_harnesses all_goals;
+          self#report_wp_results goals
+        | exception (Log.AbortError _ as exn) ->
+          self#print_error
+            (Format.asprintf
+              "WP failed, so the external call order was not verified; see %s"
+              log_file);
+          raise exn
       end
 
   method private ghost_var_for_lhs lhs_decl =
@@ -821,38 +804,34 @@ class externalCallOrderChecker ispec = object (self)
       resolved_constraints
 
   method private add_call_order_checks stmt callee_vi loc =
-    if not (Annotations.has_code_annot ~emitter:call_order_emitter stmt) then
-      List.iter
-        (fun constraint_ ->
-          match self#ghost_var_for_lhs constraint_.lhs_decl with
-          | None -> ()
-          | Some ghost_vi ->
-            let pred =
-              ghost_var_called_predicate
-                ~loc
-                constraint_.lhs_decl
-                constraint_.rhs_decl
-                ghost_vi
-            in
-            let annot =
-              (* A failed check must not become an assumption after this call,
-                 or later call-order violations could be hidden. *)
-              Logic_const.new_code_annotation
-                (AAssert
-                  ([], Logic_const.toplevel_predicate ~kind:Check pred))
-            in
-            self#add_code_annot stmt annot)
-        (self#constraints_with_rhs callee_vi)
+    List.iter
+      (fun constraint_ ->
+        match self#ghost_var_for_lhs constraint_.lhs_decl with
+        | None -> ()
+        | Some ghost_vi ->
+          let pred =
+            ghost_var_called_predicate
+              ~loc
+              constraint_.lhs_decl
+              constraint_.rhs_decl
+              ghost_vi
+          in
+          let annot =
+            (* A failed check must not become an assumption after this call,
+               or later call-order violations could be hidden. *)
+            Logic_const.new_code_annotation
+              (AAssert
+                ([], Logic_const.toplevel_predicate ~kind:Check pred))
+          in
+          self#add_code_annot stmt annot)
+      (self#constraints_with_rhs callee_vi)
 
-  method private is_generated_ghost_assignment_to ghost_vi stmt =
-    match stmt.skind with
-    | Instr (Set ((Var vi, NoOffset), _, _)) ->
-      stmt.ghost && Cil_datatype.Varinfo.equal vi ghost_vi
-    | _ -> false
-
+  (* Return the statements that replace the given one. Checks are attached to
+     the call statement itself, which Frama-C prints immediately before the
+     statement. The lhs marker is a ghost statement inserted after the call. *)
   method private instrument_stmt stmt =
     match direct_call_varinfo stmt with
-    | None -> None
+    | None -> [stmt]
     | Some (callee_vi, loc) ->
       self#add_call_order_checks stmt callee_vi loc;
       let call_stmts =
@@ -869,33 +848,9 @@ class externalCallOrderChecker ispec = object (self)
           [stmt; original_call]
         | _ -> [stmt]
       in
-      let marker =
-        Option.map
-          (fun ghost_vi -> ghost_vi, ghost_assignment_stmt ~loc ghost_vi)
-          (self#ghost_var_for_lhs_call callee_vi)
-      in
-      Some (call_stmts, marker)
-
-  method private instrument_block_stmts stmts =
-    (* Assertions are attached to the call statement itself, which Frama-C
-       prints immediately before the statement. The lhs marker is a ghost
-       statement inserted after the call, with a small idempotence check for
-       repeated runs through -then. *)
-    let rec aux acc = function
-      | [] -> List.rev acc
-      | stmt :: rest ->
-        match self#instrument_stmt stmt, rest with
-        | Some (call_stmts, Some (ghost_vi, _)), next :: rest'
-          when self#is_generated_ghost_assignment_to ghost_vi next ->
-          aux (List.rev_append call_stmts acc) (next :: rest')
-        | Some (call_stmts, Some (_, ghost_stmt)), _ ->
-          aux (ghost_stmt :: List.rev_append call_stmts acc) rest
-        | Some (call_stmts, None), _ ->
-          aux (List.rev_append call_stmts acc) rest
-        | None, _ ->
-          aux (stmt :: acc) rest
-    in
-    aux [] stmts
+      match self#ghost_var_for_lhs_call callee_vi with
+      | None -> call_stmts
+      | Some ghost_vi -> call_stmts @ [ghost_assignment_stmt ~loc ghost_vi]
 
   method private log_entry_schedule = function
     | EntrySchedules [schedule] ->
@@ -915,7 +870,7 @@ class externalCallOrderChecker ispec = object (self)
   method private run_in_current_project keep_user_annotations =
     (* This method assumes Project.current () is already the private call-order
        proof project. Inside that sandbox the checker can use the same in-place
-       visitor style as the rest of VernFR without polluting the user's main
+       visitor style as the rest of VerNFR without polluting the user's main
        Frama-C project. *)
     Options.Self.feedback "Running %s" self#name;
     resolved_constraints <- [];
@@ -950,9 +905,9 @@ class externalCallOrderChecker ispec = object (self)
     (* The call-order checker generates proof scaffolding: ghost globals,
        assertions, and eventually a harness. Keep that scaffolding in a copied
        project so the user's main project remains available for the rest of the
-       VernFR checks and any later Frama-C analyses. *)
+       VerNFR checks and any later Frama-C analyses. *)
     (* Frama-C project copies reset projectified parameters to their defaults.
-       Capture VernFR's and WP's relevant options while still in the user's
+       Capture VerNFR's and WP's relevant options while still in the user's
        project, then restore the WP limits in the proof project. *)
     let print_generated_code = Options.PrintCallOrder.get () in
     let prove_call_order = Options.ProveCallOrder.get () in
@@ -1013,7 +968,7 @@ class externalCallOrderChecker ispec = object (self)
     Cil.DoChildrenPost
       (fun block ->
         let original_stmts = block.bstmts in
-        block.bstmts <- self#instrument_block_stmts block.bstmts;
+        block.bstmts <- List.concat_map self#instrument_stmt block.bstmts;
         if List.length original_stmts <> List.length block.bstmts then
           Ast.mark_as_changed ();
         block)

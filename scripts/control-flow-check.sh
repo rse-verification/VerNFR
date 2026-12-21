@@ -57,7 +57,7 @@ echo "###########################################"
 echo ""
 echo "###########################################"
 echo "Checking rule CFR2 (external call order)"
-frama-c -vernfr -nfr-check-calls -nfr-external-call-order -keep-unused-functions "all" -keep-unused-types -nfr-ispec "$ISPEC_FILE" "$C_FILE"
+frama-c -vernfr -nfr-external-call-order -keep-unused-functions "all" -keep-unused-types -nfr-ispec "$ISPEC_FILE" "$C_FILE"
 echo "###########################################"
 
 echo ""

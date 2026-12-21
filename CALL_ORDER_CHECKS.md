@@ -11,7 +11,7 @@ external_call_order: { foo < bar }
 ```
 
 Verification is performed under the `entry_order` constraints from the same
-interface specification. VernFR generates one harness for each entry point,
+interface specification. VerNFR generates one harness for each entry point,
 including the entry's required predecessors.
 
 This means that the first observable call to `bar` must not happen before
@@ -71,7 +71,7 @@ The checker then instruments direct calls:
 
 6. Loop invariants state that a called flag set on loop entry remains set.
    Entry-point parameters are supplied as arbitrary harness locals. WP is run
-   on the generated harnesses, and VernFR reports only generated call-order
+   on the generated harnesses, and VerNFR reports only generated call-order
    checks and loop invariants. Checks reached by multiple harnesses are
    reported once per source location and fail if any harness cannot prove them.
 
@@ -113,12 +113,13 @@ module m1 {
 }
 ```
 
-The harness for `f_main` calls its required predecessor `f_init()`, then models
-a possible environment step, then calls `f_main()`:
+The harness for `f_main` calls its required predecessor `f_init()` and then
+`f_main()`. Before each call, it forgets the values of mutable globals:
 
 ```c
 void __nfr_call_order_harness_f_main(void)
 {
+  __nfr_havoc_state();
   f_init();
   __nfr_havoc_state();
   f_main();
@@ -164,11 +165,11 @@ void f_main(void) {
 ```
 
 The generated check before `bar()` requires `__nfr_foo_called == 1`, but the
-flag is still `0` at that point in the harness. WP therefore cannot prove the
-check, and VernFR reports:
+flag has not been set at that point in the harness. WP therefore cannot prove
+the check, and VerNFR reports:
 
 ```text
-Call-order constraint foo < bar was not proved
+Call-order constraint foo < bar was not proved (at simple_call_order_bad.c:13)
 ```
 
 ## Entry-Order Schedules
@@ -197,9 +198,11 @@ The checker currently tracks direct calls to named external functions,
 including CIL's direct-call form for local initialization from a function call.
 Calls through function pointers, recursive or variadic calls that remain after
 inlining, undefined entry points, and harnesses WP cannot analyze are reported
-as unverified. Entry points with parameters are called with arbitrary values.
-The checker reports each failed call-order check at most once per source
-location, even when several generated harnesses reach it.
+as unverified. In particular, WP does not support loops built from `goto`; it
+also makes Frama-C exit with an error in that case. Entry points with parameters
+are called with arbitrary values. The checker reports each failed call-order
+check at most once per source location, even when several generated harnesses
+reach it.
 
 C does not specify the evaluation order of some expressions containing
 multiple function calls, such as `foo() + bar()`. For these expressions, the
@@ -207,3 +210,12 @@ checker converts Frama-C's `UnspecifiedSequence` into a block and instruments
 the calls in the order Frama-C chooses. The checker therefore verifies
 Frama-C's assumed order; it does not check every evaluation order permitted by
 C, so another permitted order may still violate a call-order constraint.
+
+The check is conservative, so it may report constraints that actually hold. In
+particular, entry points cannot rely on values of mutable globals, including
+static globals and their initial values. For example, a guard such as
+`if (initialized) { bar(); }` does not show that an earlier entry-point call
+called `foo`. Use `entry_order` to express such dependencies.
+
+The checker assumes, without checking it, that external functions do not call
+the module's entry points, and that there is no concurrency, e.g., interrupts.

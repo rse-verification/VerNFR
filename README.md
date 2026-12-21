@@ -75,7 +75,8 @@ frama-c -vernfr -nfr-check-calls -nfr-ispec test.is test.c
 See `frama-c -nfr-h` for more information on how to use VerNFR with Frama-C. 
 
 See [External Call-Order Checks](CALL_ORDER_CHECKS.md) for the algorithm used
-by `-nfr-external-call-order` and examples of passing and failing checks.
+by `-nfr-external-call-order` and examples of passing and failing checks. This
+check runs WP internally, so provers must be enabled using `why3 config detect`.
 
 ### ACSL whitelist
 
