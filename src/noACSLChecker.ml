@@ -8,6 +8,33 @@ let allowedACSLCategories =
 
 let static_contracts_category = "static-contracts"
 
+(* ACSL does not require recursive definitions to be well-founded, and WP
+   uses the defining equation without proof, i.e., a recursive definition is
+   as strong as an axiom (ACSL manual, section on recursive logic
+   definitions). The kernel rejects references to logic functions and
+   predicates that are not yet declared, so there is no mutual recursion, and
+   looking for the defined symbol in its own body is sufficient. Inductive
+   predicates are not considered here: they are always recursive, and the
+   kernel only accepts them if the recursive occurrences are positive. *)
+let is_recursive_definition li =
+  let found = ref false in
+  let visitor = object
+    inherit Visitor.frama_c_inplace
+
+    method! vlogic_info_use li' =
+      if Cil_datatype.Logic_info.equal li li' then found := true;
+      Cil.DoChildren
+
+    method! vlogic_var_use lv =
+      if Cil_datatype.Logic_var.equal li.l_var_info lv then found := true;
+      Cil.DoChildren
+  end in
+  (match li.l_body with
+   | LBterm t -> ignore (Visitor.visitFramacTerm visitor t)
+   | LBpred p -> ignore (Visitor.visitFramacPredicate visitor p)
+   | LBnone | LBreads _ | LBinductive _ -> ());
+  !found
+
 class noACSLChecker ispec = object (self)
   inherit genericNFRChecker ispec as super
 
@@ -19,6 +46,16 @@ class noACSLChecker ispec = object (self)
       Option.is_none s.spec_terminates &&
       List.is_empty s.spec_complete_behaviors &&
       List.is_empty s.spec_disjoint_behaviors
+
+  (* Clauses with the admit modifier are assumptions, which WP does not
+     prove. Only requires clauses and postconditions can have it. *)
+  method private hasAdmitClause spec =
+    let is_admit ip = ip.ip_content.tp_kind = Admit in
+    List.exists
+      (fun b ->
+        List.exists is_admit b.b_requires ||
+        List.exists (fun (_, ip) -> is_admit ip) b.b_post_cond)
+      spec.spec_behavior
 
   method private staticContractAllowedForCurrentFunction =
     Options.AllowedACSL.mem static_contracts_category &&
@@ -40,10 +77,12 @@ class noACSLChecker ispec = object (self)
           Format.asprintf "Found ACSL function contract for %s" name
     | _ -> Format.asprintf "Found ACSL function contract for %s" name
 
-  (** global annotations, we allow lemmas, functions and predicates*)
+  (** global annotations, we allow lemmas, and non-recursive functions and
+      predicates *)
   method globalAnnotationCategory ga =
     match ga with
     | Dlemma (_, _, _, tp, _, _) when tp.tp_kind <> Admit -> Some "lemma"
+    | Dfun_or_pred (li, _) when is_recursive_definition li -> None
     | Dfun_or_pred ({ l_type = None; _ }, _) -> Some "predicate"
     | Dfun_or_pred _ -> Some "logic-function"
     | _ -> None
@@ -79,14 +118,19 @@ class noACSLChecker ispec = object (self)
     Cil.DoChildren
 
   method! vspec spec =
-    if (not (self#noACSLInFunspec spec)) &&
-       (not self#staticContractAllowedForCurrentFunction) then
-      (let name =
+    if not (self#noACSLInFunspec spec) then begin
+      let name =
         match self#current_kf with
         | Some kf -> Kernel_function.get_name kf
         | None -> "<unknown>"
       in
-      self#print_error (self#funspecWarningMessage name));
+      if not self#staticContractAllowedForCurrentFunction then
+        self#print_error (self#funspecWarningMessage name)
+      else if self#hasAdmitClause spec then
+        self#print_error
+          (Format.asprintf
+            "Found ACSL function contract with admit clause for %s" name)
+    end;
     Cil.SkipChildren
 
   (* Whitelist categories for statement annotations (-nfr-acsl-allow). Only

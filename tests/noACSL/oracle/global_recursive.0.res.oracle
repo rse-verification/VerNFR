@@ -1,0 +1,16 @@
+[kernel] Parsing global_recursive.c (with preprocessing)
+[nfr] Running noACSLChecker
+[nfr] Warning: Found global ACSL annotation predicate paradox(ℤ x) = ¬paradox(x);
+   (at global_recursive.c:6)
+[nfr] Warning: Found global ACSL annotation logic ℤ sum(ℤ n) = n ≤ 0 ? 0 : n + sum(n - 1);
+   (at global_recursive.c:12)
+[nfr] Warning: Found global ACSL annotation logic ℤ constant= 1 - constant;
+   (at global_recursive.c:15)
+[nfr] Warning: Found global ACSL annotation logic ℤ nested(ℤ x) =
+                                 \let g = \lambda ℤ k; nested(k) + 1; g(x);
+   (at global_recursive.c:18-19)
+[nfr] Warning: Found global ACSL annotation axiomatic Recursive {
+                                 logic ℤ rec(ℤ x) = 1 - rec(x);
+                                 
+                               }
+   (at global_recursive.c:23-25)

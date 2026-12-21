@@ -1,0 +1,6 @@
+[kernel] Parsing static_contracts_admit.c (with preprocessing)
+[nfr] Running noACSLChecker
+[nfr] Warning: Found ACSL function contract with admit clause for admit_ensures
+[nfr] Warning: Found ACSL function contract with admit clause for admit_requires
+[nfr] Warning: Found ACSL function contract with admit clause for admit_behavior
+[nfr] Warning: Found ACSL function contract with admit clause for admit_exits
