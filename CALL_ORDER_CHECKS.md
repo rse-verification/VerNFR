@@ -195,11 +195,13 @@ reports the cycle instead of generating harnesses.
 
 The checker currently tracks direct calls to named external functions,
 including CIL's direct-call form for local initialization from a function call.
-Calls through function pointers, recursive or variadic calls that remain after
-inlining, undefined entry points, and harnesses WP cannot analyze are reported
-as unverified. Entry points with parameters are called with arbitrary values.
-The checker reports each failed call-order check at most once per source
-location, even when several generated harnesses reach it.
+Recursion is unsupported: if the program contains a direct or mutual recursive
+call cycle, VerNFR reports an error and skips call-order analysis before
+inlining any functions. Calls through function pointers, variadic calls,
+undefined entry points, and harnesses WP cannot analyze are reported as
+unverified. Entry points with parameters are called with arbitrary values. The
+checker reports each failed call-order check at most once per source location,
+even when several generated harnesses reach it.
 
 C does not specify the evaluation order of some expressions containing
 multiple function calls, such as `foo() + bar()`. For these expressions, the

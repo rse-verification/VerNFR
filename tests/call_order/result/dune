@@ -480,6 +480,48 @@
   (deps (alias "external_effects_bad.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
+; TEST FILE "recursion.c"
+(alias (name "recursion.wtests")
+  (deps (alias "recursion.0.exec.wtests"))) ; to performs all sub-tests related to a file
+(alias (name "recursion.c")
+  (deps (alias "recursion.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
+(rule ; TEST #0 OF TEST FILE tests/call_order/recursion.c
+  (alias "recursion.0.exec.wtests")
+  (targets "recursion.0.err.log" "recursion.0.res.log"  )
+  (deps "recursion.0.exec.wtests" "../oracle/recursion.0.res.oracle" "../oracle/recursion.0.err.oracle"  "recursion.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (run frama-c-wtests -brief "recursion.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.log\" 2> \"recursion.0.err.log\"" ))
+)
+(rule ; REPRODUCE TEST #0 OF TEST FILE "recursion.c"
+  (alias "recursion.0.exec")
+  (deps  "recursion.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-accepted-exit-codes 1 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
+)
+(rule ; SHOW TEST COMMAND #0 OF TEST FILE "recursion.c"
+  (alias "recursion.0.exec.show")
+  (deps  "recursion.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.log\" 2> \"recursion.0.err.log\"'"))
+)
+(rule
+  (alias "recursion.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/recursion.0.res.oracle" "recursion.0.res.log"))
+)
+(rule
+  (alias "recursion.0.exec.diff")
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (diff "../oracle/recursion.0.err.oracle" "recursion.0.err.log"))
+)
+(alias (name "recursion.diff")
+  (deps (alias "recursion.0.exec.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(alias (name "runtest_config")
+  (deps (alias "recursion.diff"))
+  (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
 ; TEST FILE "unsupported_calls.c"
 (alias (name "unsupported_calls.wtests")
   (deps (alias "unsupported_calls.0.exec.wtests"))) ; to performs all sub-tests related to a file
@@ -496,7 +538,7 @@
   (alias "unsupported_calls.0.exec")
   (deps  "unsupported_calls.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (with-accepted-exit-codes 0 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
+(action (with-accepted-exit-codes 1 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
 )
 (rule ; SHOW TEST COMMAND #0 OF TEST FILE "unsupported_calls.c"
   (alias "unsupported_calls.0.exec.show")

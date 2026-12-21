@@ -1,0 +1,7 @@
+[kernel] Parsing recursion.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running externalCallOrderChecker
+[nfr] User Error: Call-order checking does not support recursive functions: recurse
+[nfr] Deferred error message was emitted during execution:
+  Call-order checking does not support recursive functions: recurse
+[kernel] Plug-in nfr aborted: invalid user input.

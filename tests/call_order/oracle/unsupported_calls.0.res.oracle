@@ -1,13 +1,7 @@
 [kernel] Parsing unsupported_calls.c (with preprocessing)
 [nfr] Parsed ispec successfully!
 [nfr] Running externalCallOrderChecker
-[kernel:inline] unsupported_calls.c:19: Warning: 
-  Ignoring call via function pointer
-[kernel:inline] unsupported_calls.c:19: Warning: 
-  Ignoring call via function pointer
-[kernel:inline] unsupported_calls.c:19: Warning: 
-  Ignoring call via function pointer
-[nfr] Warning: Call-order checking does not support calls through function pointers (at unsupported_calls.c:19)
-[nfr] Warning: Call-order checking does not support recursive or variadic function recurse (at unsupported_calls.c:13)
-[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt
-[nfr] Call-order WP proved 0/0 call-order check(s)
+[nfr] User Error: Call-order checking does not support recursive functions: recurse
+[nfr] Deferred error message was emitted during execution:
+  Call-order checking does not support recursive functions: recurse
+[kernel] Plug-in nfr aborted: invalid user input.

@@ -4,6 +4,8 @@ open Parser_lib.Ispec
 
 module StringMap = Map.Make(String)
 module VarSet = Cil_datatype.Varinfo.Set
+module FunctionComponents = Graph.Components.Make(Callgraph.Cg.G)
+
 let call_order_emitter =
   Emitter.create
     "vernfr_call_order"
@@ -223,6 +225,21 @@ let is_defined_function vi =
   try Kernel_function.is_definition (Globals.Functions.get vi)
   with Not_found -> false
 
+(* Find direct and mutual recursion from Frama-C's call graph, without
+   inlining any function bodies. Disable its function-pointer approximation:
+   call-order checking reports indirect calls separately. *)
+let recursive_function_names () =
+  Dynamic.Parameter.Bool.set "-cg-function-pointers" false;
+  let graph = Callgraph.Cg.get () in
+  FunctionComponents.scc_list graph
+  |> List.filter (function
+       | [] -> false
+       | [kf] -> Callgraph.Cg.G.mem_edge graph kf kf
+       | _ :: _ :: _ -> true)
+  |> List.concat
+  |> List.map Kernel_function.get_name
+  |> List.sort_uniq String.compare
+
 (* Static globals are visible to another module only when their address escapes.
    Include both AddrOf and StartOf, since arrays decay to pointers. *)
 let address_taken_globals file =
@@ -360,6 +377,7 @@ class externalCallOrderChecker ispec = object (self)
   val mutable external_effects: varinfo option = None
   val mutable generated_havoc_functions: VarSet.t = VarSet.empty
   val mutable generated_harnesses: fundec list = []
+  val mutable recursive_functions_found = false
 
   method resolved_constraints = resolved_constraints
   method entry_schedule = entry_schedule
@@ -924,18 +942,27 @@ class externalCallOrderChecker ispec = object (self)
     external_effects <- None;
     generated_havoc_functions <- VarSet.empty;
     generated_harnesses <- [];
+    recursive_functions_found <- false;
     cil_file <- Some (Ast.get ());
-    if keep_user_annotations then
-      Options.Self.feedback
-        "WARNING: Keeping user ACSL annotations in call-order proofs may be unsound; WP may use them as hypotheses";
-    if not keep_user_annotations then remove_user_annotations ();
-    if Option.is_some ispec then begin
-      self#make_entry_vis ();
-      self#make_callable_vis ()
-    end;
-    Visitor.visitFramacFileSameGlobals
-      (self :> Visitor.frama_c_inplace)
-      (self#get_cil_file ())
+    let recursive_functions = recursive_function_names () in
+    if recursive_functions <> [] then begin
+      recursive_functions_found <- true;
+      Options.Self.error
+        "Call-order checking does not support recursive functions: %s"
+        (String.concat ", " recursive_functions)
+    end else begin
+      if keep_user_annotations then
+        Options.Self.feedback
+          "WARNING: Keeping user ACSL annotations in call-order proofs may be unsound; WP may use them as hypotheses";
+      if not keep_user_annotations then remove_user_annotations ();
+      if Option.is_some ispec then begin
+        self#make_entry_vis ();
+        self#make_callable_vis ()
+      end;
+      Visitor.visitFramacFileSameGlobals
+        (self :> Visitor.frama_c_inplace)
+        (self#get_cil_file ())
+    end
 
   method private print_generated_code () =
     Printer.pp_file Format.std_formatter (Ast.get ());
@@ -973,10 +1000,12 @@ class externalCallOrderChecker ispec = object (self)
         Wp.Wp_parameters.Steps.set steps;
         Wp.Wp_parameters.Procs.set procs;
         self#run_in_current_project keep_user_annotations;
-        self#refresh_cfg ();
-        if print_generated_code then
-          self#print_generated_code ();
-        if prove_call_order then self#run_wp_on_harnesses log_file)
+        if not recursive_functions_found then begin
+          self#refresh_cfg ();
+          if print_generated_code then
+            self#print_generated_code ();
+          if prove_call_order then self#run_wp_on_harnesses log_file
+        end)
       ()
 
   method !vfile file =
