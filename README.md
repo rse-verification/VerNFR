@@ -78,7 +78,8 @@ See [External Call-Order Checks](CALL_ORDER_CHECKS.md) for the algorithm used
 by `-nfr-external-call-order` and examples of passing and failing checks.
 The call-order checker does not support recursive functions. If the analyzed C
 program contains a recursive call cycle, VerNFR reports an error and skips the
-call-order analysis.
+call-order analysis. This check runs WP internally, so provers must be
+configured with `why3 config detect`.
 
 ### ACSL whitelist
 
