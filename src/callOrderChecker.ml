@@ -195,11 +195,12 @@ let is_defined_function vi =
   try Kernel_function.is_definition (Globals.Functions.get vi)
   with Not_found -> false
 
-(* Find direct and mutual recursion from Frama-C's call graph, without
-   inlining any function bodies. Disable its function-pointer approximation:
-   call-order checking reports indirect calls separately. *)
+(* Find direct, mutual, and possible indirect recursion from Frama-C's call
+   graph, without inlining any function bodies. Enable its conservative
+   function-pointer approximation; it can add infeasible cycles. *)
 let recursive_function_names () =
-  Dynamic.Parameter.Bool.set "-cg-function-pointers" false;
+  Dynamic.Parameter.Bool.set "-cg-function-pointers" true;
+  Callgraph.Cg.compute ();
   let graph = Callgraph.Cg.get () in
   FunctionComponents.scc_list graph
   |> List.filter (function

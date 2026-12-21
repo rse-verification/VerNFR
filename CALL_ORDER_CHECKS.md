@@ -196,9 +196,11 @@ reports the cycle instead of generating harnesses.
 
 The checker currently tracks direct calls to named external functions,
 including CIL's direct-call form for local initialization from a function call.
-Recursion is unsupported: if the program contains a direct or mutual recursive
-call cycle, VerNFR reports an error and skips call-order analysis before
-inlining any functions. Calls through function pointers, variadic calls,
+Recursion is unsupported: if Frama-C's call graph contains a direct, mutual, or
+possible indirect recursive cycle, VerNFR reports an error and skips
+call-order analysis before inlining any functions. Indirect-call targets are
+conservatively approximated by Frama-C, so this check can report cycles that
+are not feasible at runtime. Calls through function pointers, variadic calls,
 undefined entry points, and harnesses WP cannot analyze are reported as
 unverified. WP also does not support loops built from `goto`; Frama-C exits
 with an error for those cases. Entry points with parameters are called with

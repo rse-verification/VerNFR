@@ -37,8 +37,8 @@ Function bodies:
   change.
 - `user_annotations_bad.c` checks that annotations are ignored by default and
   can be retained with `-nfr-call-order-keep-annotations`.
-- `goto_loop.c`, `recursion.c`, and `unsupported_calls.c` contain unsupported
-  code, which must be reported.
+- `goto_loop.c`, `recursion.c`, `recursion_indirect.c`, and
+  `unsupported_calls.c` contain unsupported code, which must be reported.
 
 Useful command:
 

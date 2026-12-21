@@ -1,0 +1,10 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/recursion_indirect.c",
+  "ret_code": 1,
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp recursion_indirect.c -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion_indirect.0.res.log\" 2> \"recursion_indirect.0.err.log\"",
+  "out": "recursion_indirect.0.res.log",
+  "err": "recursion_indirect.0.err.log",
+  "oracle_out": "../oracle/recursion_indirect.0.res.oracle",
+  "oracle_err": "../oracle/recursion_indirect.0.err.oracle"
+}

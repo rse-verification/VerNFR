@@ -26,6 +26,8 @@
 (rule (target "unsupported_calls.0.res.oracle") (mode fallback) (action (write-file "unsupported_calls.0.res.oracle" "")))
 (rule (target "recursion.0.err.oracle") (mode fallback) (action (write-file "recursion.0.err.oracle" "")))
 (rule (target "recursion.0.res.oracle") (mode fallback) (action (write-file "recursion.0.res.oracle" "")))
+(rule (target "recursion_indirect.0.err.oracle") (mode fallback) (action (write-file "recursion_indirect.0.err.oracle" "")))
+(rule (target "recursion_indirect.0.res.oracle") (mode fallback) (action (write-file "recursion_indirect.0.res.oracle" "")))
 (rule (target "loop_good.0.err.oracle") (mode fallback) (action (write-file "loop_good.0.err.oracle" "")))
 (rule (target "loop_good.0.res.oracle") (mode fallback) (action (write-file "loop_good.0.res.oracle" "")))
 (rule (target "loop_good.1.err.oracle") (mode fallback) (action (write-file "loop_good.1.err.oracle" "")))
