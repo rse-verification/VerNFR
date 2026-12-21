@@ -87,7 +87,8 @@ module AllowedACSL = Self.String_set
               Allowed categories: assert (assert and check), loop-invariant, loop-assigns, \
               loop-variant, lemma, predicate, logic-function, static-contracts \
               (function contracts on static functions with implementations). \
-              Annotations with the admit modifier are always reported"
+              Annotations with the admit modifier and recursive logic definitions \
+              are always reported"
 end)
 
 module CheckNoDefs = Self.False

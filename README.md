@@ -82,17 +82,24 @@ by `-nfr-external-call-order` and examples of passing and failing checks.
 T12 supports checking for ACSL annotations that could be used to make verification
 with WP pass illegitimately. By default, `-nfr-no-acsl` reports every ACSL annotation
 (and all ghost code). The option `-nfr-acsl-allow` takes a comma-separated list
-of annotation categories that are not reported. All these categories are proof
-obligations, which WP must prove before using them:
+of annotation categories that are not reported. These categories are either proof
+obligations, which WP must prove before using them, or declarations and definitions
+that do not add assumptions:
 
 - `assert`: `assert` and `check` annotations
 - `loop-invariant`: `loop invariant` clauses
 - `loop-assigns`: `loop assigns` clauses
 - `loop-variant`: `loop variant` clauses
+- `lemma`: lemmas
+- `predicate`: predicate declarations and definitions
+- `logic-function`: logic function declarations and definitions
 - `static-contracts`: function contracts on `static` functions that have an implementation
 
-Annotations with the `admit` modifier (e.g., `admit loop invariant`) are
-assumptions and are always reported. For example, the following command
+Annotations with the `admit` modifier (e.g., `admit loop invariant` and
+`admit ensures`) are assumptions and are always reported. Recursive definitions
+of predicates and logic functions are also always reported, except for inductive
+predicates: ACSL does not require recursive definitions to be well-founded, so they
+can be inconsistent in the same way as axioms. For example, the following command
 reports all ACSL annotations except assertions and loop annotations:
 
 ```shell
@@ -100,8 +107,9 @@ frama-c -vernfr -nfr-no-acsl -nfr-acsl-allow assert,loop-invariant,loop-assigns,
 ```
 
 Note that WP proves only partial correctness by default. A non-terminating
-loop makes any postcondition hold vacuously, so allowing loop invariants
-should be combined with termination checking in WP.
+loop or recursive call makes any postcondition hold vacuously, so allowing loop
+invariants or function contracts should be combined with termination checking in WP,
+i.e., the generated `terminates` goals must also be proved.
 
 ## Entry point script
 
