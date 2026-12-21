@@ -636,12 +636,17 @@ class externalCallOrderChecker ispec = object (self)
         (fun harness -> Cil_datatype.Varinfo.equal harness.svar vi)
         generated_harnesses
     in
-    Globals.Functions.iter
-      (fun kf ->
-        let vi = Kernel_function.get_vi kf in
-        if Kernel_function.is_definition kf && not (is_harness vi) then
-          Inline.InlineCalls.add kf);
-    Inline.inline_calls (Ast.get ())
+    (* Updating InlineCalls triggers Frama-C's inlining transformation.
+       Collect the set first and update it once so recursive calls are not
+       expanded again by a separate inlining pass for each function. *)
+    Globals.Functions.fold
+      (fun kf functions ->
+        if Kernel_function.is_definition kf
+          && not (is_harness (Kernel_function.get_vi kf))
+        then Cil_datatype.Kf.Set.add kf functions
+        else functions)
+      Cil_datatype.Kf.Set.empty
+    |> Inline.InlineCalls.set
 
   method private report_unsupported_calls () =
     let reported = ref [] in
