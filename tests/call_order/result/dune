@@ -8,10 +8,20 @@
   (deps (alias "call_order_havoc_macro_good.0.exec")(alias "call_order_havoc_macro_good.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_havoc_macro_good.c
   (alias "call_order_havoc_macro_good.0.exec.wtests")
-  (targets "call_order_havoc_macro_good.0.err.log" "call_order_havoc_macro_good.0.res.log"  )
+  (targets "call_order_havoc_macro_good.0.err.unfiltered-log" "call_order_havoc_macro_good.0.res.unfiltered-log"  )
   (deps "call_order_havoc_macro_good.0.exec.wtests" "../oracle/call_order_havoc_macro_good.0.res.oracle" "../oracle/call_order_havoc_macro_good.0.err.oracle"  "call_order_havoc_macro_good.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_macro_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.0.res.log\" 2> \"call_order_havoc_macro_good.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_macro_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.0.res.unfiltered-log\" 2> \"call_order_havoc_macro_good.0.err.unfiltered-log\""  "cat call_order_havoc_macro_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_good.0.res.log\"" "cat call_order_havoc_macro_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_good.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_havoc_macro_good.c"
+  (deps "call_order_havoc_macro_good.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_good.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_havoc_macro_good.c"
+  (deps "call_order_havoc_macro_good.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_good.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_havoc_macro_good.c"
   (alias "call_order_havoc_macro_good.0.exec")
@@ -23,7 +33,7 @@
   (alias "call_order_havoc_macro_good.0.exec.show")
   (deps  "call_order_havoc_macro_good.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.0.res.log\" 2> \"call_order_havoc_macro_good.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.0.res.unfiltered-log\" 2> \"call_order_havoc_macro_good.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_macro_good.0.exec.diff")
@@ -45,10 +55,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_havoc_macro_good.c
   (alias "call_order_havoc_macro_good.1.exec.wtests")
-  (targets "call_order_havoc_macro_good.1.err.log" "call_order_havoc_macro_good.1.res.log"  )
+  (targets "call_order_havoc_macro_good.1.err.unfiltered-log" "call_order_havoc_macro_good.1.res.unfiltered-log"  )
   (deps "call_order_havoc_macro_good.1.exec.wtests" "../oracle/call_order_havoc_macro_good.1.res.oracle" "../oracle/call_order_havoc_macro_good.1.err.oracle"  "call_order_havoc_macro_good.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_macro_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.1.res.log\" 2> \"call_order_havoc_macro_good.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_macro_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.1.res.unfiltered-log\" 2> \"call_order_havoc_macro_good.1.err.unfiltered-log\""  "cat call_order_havoc_macro_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_good.1.res.log\"" "cat call_order_havoc_macro_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_good.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_havoc_macro_good.c"
+  (deps "call_order_havoc_macro_good.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_good.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_havoc_macro_good.c"
+  (deps "call_order_havoc_macro_good.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_good.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_havoc_macro_good.c"
   (alias "call_order_havoc_macro_good.1.exec")
@@ -60,7 +80,7 @@
   (alias "call_order_havoc_macro_good.1.exec.show")
   (deps  "call_order_havoc_macro_good.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.1.res.log\" 2> \"call_order_havoc_macro_good.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_good.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_good.1.res.unfiltered-log\" 2> \"call_order_havoc_macro_good.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_macro_good.1.exec.diff")
@@ -87,10 +107,20 @@
   (deps (alias "call_order_havoc_macro_bad.0.exec")(alias "call_order_havoc_macro_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_havoc_macro_bad.c
   (alias "call_order_havoc_macro_bad.0.exec.wtests")
-  (targets "call_order_havoc_macro_bad.0.err.log" "call_order_havoc_macro_bad.0.res.log"  )
+  (targets "call_order_havoc_macro_bad.0.err.unfiltered-log" "call_order_havoc_macro_bad.0.res.unfiltered-log"  )
   (deps "call_order_havoc_macro_bad.0.exec.wtests" "../oracle/call_order_havoc_macro_bad.0.res.oracle" "../oracle/call_order_havoc_macro_bad.0.err.oracle"  "call_order_havoc_macro_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_macro_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.0.res.log\" 2> \"call_order_havoc_macro_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_macro_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.0.res.unfiltered-log\" 2> \"call_order_havoc_macro_bad.0.err.unfiltered-log\""  "cat call_order_havoc_macro_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_bad.0.res.log\"" "cat call_order_havoc_macro_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_havoc_macro_bad.c"
+  (deps "call_order_havoc_macro_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_havoc_macro_bad.c"
+  (deps "call_order_havoc_macro_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_havoc_macro_bad.c"
   (alias "call_order_havoc_macro_bad.0.exec")
@@ -102,7 +132,7 @@
   (alias "call_order_havoc_macro_bad.0.exec.show")
   (deps  "call_order_havoc_macro_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.0.res.log\" 2> \"call_order_havoc_macro_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.0.res.unfiltered-log\" 2> \"call_order_havoc_macro_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_macro_bad.0.exec.diff")
@@ -124,10 +154,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_havoc_macro_bad.c
   (alias "call_order_havoc_macro_bad.1.exec.wtests")
-  (targets "call_order_havoc_macro_bad.1.err.log" "call_order_havoc_macro_bad.1.res.log"  )
+  (targets "call_order_havoc_macro_bad.1.err.unfiltered-log" "call_order_havoc_macro_bad.1.res.unfiltered-log"  )
   (deps "call_order_havoc_macro_bad.1.exec.wtests" "../oracle/call_order_havoc_macro_bad.1.res.oracle" "../oracle/call_order_havoc_macro_bad.1.err.oracle"  "call_order_havoc_macro_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_macro_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.1.res.log\" 2> \"call_order_havoc_macro_bad.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_macro_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.1.res.unfiltered-log\" 2> \"call_order_havoc_macro_bad.1.err.unfiltered-log\""  "cat call_order_havoc_macro_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_bad.1.res.log\"" "cat call_order_havoc_macro_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_macro_bad.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_havoc_macro_bad.c"
+  (deps "call_order_havoc_macro_bad.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_bad.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_havoc_macro_bad.c"
+  (deps "call_order_havoc_macro_bad.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_macro_bad.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_macro_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_havoc_macro_bad.c"
   (alias "call_order_havoc_macro_bad.1.exec")
@@ -139,7 +179,7 @@
   (alias "call_order_havoc_macro_bad.1.exec.show")
   (deps  "call_order_havoc_macro_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.1.res.log\" 2> \"call_order_havoc_macro_bad.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_macro_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_macro_bad.1.res.unfiltered-log\" 2> \"call_order_havoc_macro_bad.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_macro_bad.1.exec.diff")
@@ -166,10 +206,20 @@
   (deps (alias "entry_order_cycle.0.exec")(alias "entry_order_cycle.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/entry_order_cycle.c
   (alias "entry_order_cycle.0.exec.wtests")
-  (targets "entry_order_cycle.0.err.log" "entry_order_cycle.0.res.log"  )
+  (targets "entry_order_cycle.0.err.unfiltered-log" "entry_order_cycle.0.res.unfiltered-log"  )
   (deps "entry_order_cycle.0.exec.wtests" "../oracle/entry_order_cycle.0.res.oracle" "../oracle/entry_order_cycle.0.err.oracle"  "entry_order_cycle.c"  "entry_order_cycle.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_cycle.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.0.res.log\" 2> \"entry_order_cycle.0.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_order_cycle.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.0.res.unfiltered-log\" 2> \"entry_order_cycle.0.err.unfiltered-log\""  "cat entry_order_cycle.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_cycle.0.res.log\"" "cat entry_order_cycle.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_cycle.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "entry_order_cycle.c"
+  (deps "entry_order_cycle.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_cycle.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_cycle.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "entry_order_cycle.c"
+  (deps "entry_order_cycle.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_cycle.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_cycle.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "entry_order_cycle.c"
   (alias "entry_order_cycle.0.exec")
@@ -181,7 +231,7 @@
   (alias "entry_order_cycle.0.exec.show")
   (deps  "entry_order_cycle.c"  "entry_order_cycle.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.0.res.log\" 2> \"entry_order_cycle.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.0.res.unfiltered-log\" 2> \"entry_order_cycle.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_order_cycle.0.exec.diff")
@@ -203,10 +253,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/entry_order_cycle.c
   (alias "entry_order_cycle.1.exec.wtests")
-  (targets "entry_order_cycle.1.err.log" "entry_order_cycle.1.res.log"  )
+  (targets "entry_order_cycle.1.err.unfiltered-log" "entry_order_cycle.1.res.unfiltered-log"  )
   (deps "entry_order_cycle.1.exec.wtests" "../oracle/entry_order_cycle.1.res.oracle" "../oracle/entry_order_cycle.1.err.oracle"  "entry_order_cycle.c"  "entry_order_cycle.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_cycle.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.1.res.log\" 2> \"entry_order_cycle.1.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_order_cycle.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.1.res.unfiltered-log\" 2> \"entry_order_cycle.1.err.unfiltered-log\""  "cat entry_order_cycle.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_cycle.1.res.log\"" "cat entry_order_cycle.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_cycle.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "entry_order_cycle.c"
+  (deps "entry_order_cycle.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_cycle.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_cycle.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "entry_order_cycle.c"
+  (deps "entry_order_cycle.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_cycle.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_cycle.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "entry_order_cycle.c"
   (alias "entry_order_cycle.1.exec")
@@ -218,7 +278,7 @@
   (alias "entry_order_cycle.1.exec.show")
   (deps  "entry_order_cycle.c"  "entry_order_cycle.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.1.res.log\" 2> \"entry_order_cycle.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_cycle.c  -vernfr -nfr-ispec entry_order_cycle.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_cycle.1.res.unfiltered-log\" 2> \"entry_order_cycle.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_order_cycle.1.exec.diff")
@@ -245,10 +305,20 @@
   (deps (alias "simple_call_order_bad.0.exec")(alias "simple_call_order_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/simple_call_order_bad.c
   (alias "simple_call_order_bad.0.exec.wtests")
-  (targets "simple_call_order_bad.0.err.log" "simple_call_order_bad.0.res.log"  )
+  (targets "simple_call_order_bad.0.err.unfiltered-log" "simple_call_order_bad.0.res.unfiltered-log"  )
   (deps "simple_call_order_bad.0.exec.wtests" "../oracle/simple_call_order_bad.0.res.oracle" "../oracle/simple_call_order_bad.0.err.oracle"  "simple_call_order_bad.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "simple_call_order_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.0.res.log\" 2> \"simple_call_order_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "simple_call_order_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.0.res.unfiltered-log\" 2> \"simple_call_order_bad.0.err.unfiltered-log\""  "cat simple_call_order_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_bad.0.res.log\"" "cat simple_call_order_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "simple_call_order_bad.c"
+  (deps "simple_call_order_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "simple_call_order_bad.c"
+  (deps "simple_call_order_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "simple_call_order_bad.c"
   (alias "simple_call_order_bad.0.exec")
@@ -260,7 +330,7 @@
   (alias "simple_call_order_bad.0.exec.show")
   (deps  "simple_call_order_bad.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.0.res.log\" 2> \"simple_call_order_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.0.res.unfiltered-log\" 2> \"simple_call_order_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "simple_call_order_bad.0.exec.diff")
@@ -282,10 +352,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/simple_call_order_bad.c
   (alias "simple_call_order_bad.1.exec.wtests")
-  (targets "simple_call_order_bad.1.err.log" "simple_call_order_bad.1.res.log"  )
+  (targets "simple_call_order_bad.1.err.unfiltered-log" "simple_call_order_bad.1.res.unfiltered-log"  )
   (deps "simple_call_order_bad.1.exec.wtests" "../oracle/simple_call_order_bad.1.res.oracle" "../oracle/simple_call_order_bad.1.err.oracle"  "simple_call_order_bad.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "simple_call_order_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.1.res.log\" 2> \"simple_call_order_bad.1.err.log\"" ))
+(action (run frama-c-wtests -brief "simple_call_order_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.1.res.unfiltered-log\" 2> \"simple_call_order_bad.1.err.unfiltered-log\""  "cat simple_call_order_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_bad.1.res.log\"" "cat simple_call_order_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_bad.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "simple_call_order_bad.c"
+  (deps "simple_call_order_bad.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_bad.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "simple_call_order_bad.c"
+  (deps "simple_call_order_bad.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_bad.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "simple_call_order_bad.c"
   (alias "simple_call_order_bad.1.exec")
@@ -297,7 +377,7 @@
   (alias "simple_call_order_bad.1.exec.show")
   (deps  "simple_call_order_bad.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.1.res.log\" 2> \"simple_call_order_bad.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_bad.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_bad.1.res.unfiltered-log\" 2> \"simple_call_order_bad.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "simple_call_order_bad.1.exec.diff")
@@ -324,10 +404,20 @@
   (deps (alias "helper_bad.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/helper_bad.c
   (alias "helper_bad.0.exec.wtests")
-  (targets "helper_bad.0.err.log" "helper_bad.0.res.log"  )
+  (targets "helper_bad.0.err.unfiltered-log" "helper_bad.0.res.unfiltered-log"  )
   (deps "helper_bad.0.exec.wtests" "../oracle/helper_bad.0.res.oracle" "../oracle/helper_bad.0.err.oracle"  "helper_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "helper_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_bad.0.res.log\" 2> \"helper_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "helper_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_bad.0.res.unfiltered-log\" 2> \"helper_bad.0.err.unfiltered-log\""  "cat helper_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_bad.0.res.log\"" "cat helper_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "helper_bad.c"
+  (deps "helper_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "helper_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat helper_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "helper_bad.c"
+  (deps "helper_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "helper_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat helper_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "helper_bad.c"
   (alias "helper_bad.0.exec")
@@ -339,7 +429,7 @@
   (alias "helper_bad.0.exec.show")
   (deps  "helper_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_bad.0.res.log\" 2> \"helper_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_bad.0.res.unfiltered-log\" 2> \"helper_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "helper_bad.0.exec.diff")
@@ -366,10 +456,20 @@
   (deps (alias "loop_bad.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/loop_bad.c
   (alias "loop_bad.0.exec.wtests")
-  (targets "loop_bad.0.err.log" "loop_bad.0.res.log"  )
+  (targets "loop_bad.0.err.unfiltered-log" "loop_bad.0.res.unfiltered-log"  )
   (deps "loop_bad.0.exec.wtests" "../oracle/loop_bad.0.res.oracle" "../oracle/loop_bad.0.err.oracle"  "loop_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "loop_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_bad.0.res.log\" 2> \"loop_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "loop_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_bad.0.res.unfiltered-log\" 2> \"loop_bad.0.err.unfiltered-log\""  "cat loop_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_bad.0.res.log\"" "cat loop_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "loop_bad.c"
+  (deps "loop_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "loop_bad.c"
+  (deps "loop_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "loop_bad.c"
   (alias "loop_bad.0.exec")
@@ -381,7 +481,7 @@
   (alias "loop_bad.0.exec.show")
   (deps  "loop_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_bad.0.res.log\" 2> \"loop_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_bad.0.res.unfiltered-log\" 2> \"loop_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "loop_bad.0.exec.diff")
@@ -408,10 +508,20 @@
   (deps (alias "external_effects_bad.0.exec")(alias "external_effects_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/external_effects_bad.c
   (alias "external_effects_bad.0.exec.wtests")
-  (targets "external_effects_bad.0.err.log" "external_effects_bad.0.res.log"  )
+  (targets "external_effects_bad.0.err.unfiltered-log" "external_effects_bad.0.res.unfiltered-log"  )
   (deps "external_effects_bad.0.exec.wtests" "../oracle/external_effects_bad.0.res.oracle" "../oracle/external_effects_bad.0.err.oracle"  "external_effects_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "external_effects_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"external_effects_bad.0.res.log\" 2> \"external_effects_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "external_effects_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"external_effects_bad.0.res.unfiltered-log\" 2> \"external_effects_bad.0.err.unfiltered-log\""  "cat external_effects_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"external_effects_bad.0.res.log\"" "cat external_effects_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"external_effects_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "external_effects_bad.c"
+  (deps "external_effects_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "external_effects_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat external_effects_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "external_effects_bad.c"
+  (deps "external_effects_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "external_effects_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat external_effects_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "external_effects_bad.c"
   (alias "external_effects_bad.0.exec")
@@ -423,7 +533,7 @@
   (alias "external_effects_bad.0.exec.show")
   (deps  "external_effects_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"external_effects_bad.0.res.log\" 2> \"external_effects_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"external_effects_bad.0.res.unfiltered-log\" 2> \"external_effects_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "external_effects_bad.0.exec.diff")
@@ -445,10 +555,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/external_effects_bad.c
   (alias "external_effects_bad.1.exec.wtests")
-  (targets "external_effects_bad.1.err.log" "external_effects_bad.1.res.log"  )
+  (targets "external_effects_bad.1.err.unfiltered-log" "external_effects_bad.1.res.unfiltered-log"  )
   (deps "external_effects_bad.1.exec.wtests" "../oracle/external_effects_bad.1.res.oracle" "../oracle/external_effects_bad.1.err.oracle"  "external_effects_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "external_effects_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"external_effects_bad.1.res.log\" 2> \"external_effects_bad.1.err.log\"" ))
+(action (run frama-c-wtests -brief "external_effects_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"external_effects_bad.1.res.unfiltered-log\" 2> \"external_effects_bad.1.err.unfiltered-log\""  "cat external_effects_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"external_effects_bad.1.res.log\"" "cat external_effects_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"external_effects_bad.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "external_effects_bad.c"
+  (deps "external_effects_bad.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "external_effects_bad.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat external_effects_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "external_effects_bad.c"
+  (deps "external_effects_bad.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "external_effects_bad.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat external_effects_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "external_effects_bad.c"
   (alias "external_effects_bad.1.exec")
@@ -460,7 +580,7 @@
   (alias "external_effects_bad.1.exec.show")
   (deps  "external_effects_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"external_effects_bad.1.res.log\" 2> \"external_effects_bad.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    external_effects_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"external_effects_bad.1.res.unfiltered-log\" 2> \"external_effects_bad.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "external_effects_bad.1.exec.diff")
@@ -487,10 +607,20 @@
   (deps (alias "recursion.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/recursion.c
   (alias "recursion.0.exec.wtests")
-  (targets "recursion.0.err.log" "recursion.0.res.log"  )
+  (targets "recursion.0.err.unfiltered-log" "recursion.0.res.unfiltered-log"  )
   (deps "recursion.0.exec.wtests" "../oracle/recursion.0.res.oracle" "../oracle/recursion.0.err.oracle"  "recursion.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "recursion.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.log\" 2> \"recursion.0.err.log\"" ))
+(action (run frama-c-wtests -brief "recursion.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.unfiltered-log\" 2> \"recursion.0.err.unfiltered-log\""  "cat recursion.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"recursion.0.res.log\"" "cat recursion.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"recursion.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "recursion.c"
+  (deps "recursion.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "recursion.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat recursion.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "recursion.c"
+  (deps "recursion.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "recursion.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat recursion.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "recursion.c"
   (alias "recursion.0.exec")
@@ -502,7 +632,7 @@
   (alias "recursion.0.exec.show")
   (deps  "recursion.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.log\" 2> \"recursion.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion.0.res.unfiltered-log\" 2> \"recursion.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "recursion.0.exec.diff")
@@ -524,37 +654,47 @@
 )
 ; TEST FILE "recursion_indirect.c"
 (alias (name "recursion_indirect.wtests")
-  (deps (alias "recursion_indirect.0.exec.wtests")))
+  (deps (alias "recursion_indirect.0.exec.wtests"))) ; to performs all sub-tests related to a file
 (alias (name "recursion_indirect.c")
-  (deps (alias "recursion_indirect.0.exec")))
-(rule
+  (deps (alias "recursion_indirect.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
+(rule ; TEST #0 OF TEST FILE tests/call_order/recursion_indirect.c
   (alias "recursion_indirect.0.exec.wtests")
-  (targets "recursion_indirect.0.err.log" "recursion_indirect.0.res.log")
-  (deps "recursion_indirect.0.exec.wtests" "../oracle/recursion_indirect.0.res.oracle" "../oracle/recursion_indirect.0.err.oracle" "recursion_indirect.c" "extern_defs.h" "single_entry.is" (package frama-c) (package "frama-c-vernfr") (package "frama-c-wp"))
+  (targets "recursion_indirect.0.err.unfiltered-log" "recursion_indirect.0.res.unfiltered-log"  )
+  (deps "recursion_indirect.0.exec.wtests" "../oracle/recursion_indirect.0.res.oracle" "../oracle/recursion_indirect.0.err.oracle"  "recursion_indirect.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-  (action (run frama-c-wtests -brief "recursion_indirect.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp recursion_indirect.c -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion_indirect.0.res.log\" 2> \"recursion_indirect.0.err.log\""))
+(action (run frama-c-wtests -brief "recursion_indirect.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion_indirect.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion_indirect.0.res.unfiltered-log\" 2> \"recursion_indirect.0.err.unfiltered-log\""  "cat recursion_indirect.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"recursion_indirect.0.res.log\"" "cat recursion_indirect.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"recursion_indirect.0.err.log\""))
 )
-(rule
+(rule ; FILTER RES #0 OF TEST FILE "recursion_indirect.c"
+  (deps "recursion_indirect.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "recursion_indirect.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat recursion_indirect.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "recursion_indirect.c"
+  (deps "recursion_indirect.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "recursion_indirect.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat recursion_indirect.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; REPRODUCE TEST #0 OF TEST FILE "recursion_indirect.c"
   (alias "recursion_indirect.0.exec")
-  (deps "recursion_indirect.c" "extern_defs.h" "single_entry.is" (package frama-c) (package "frama-c-vernfr") (package "frama-c-wp") (universe))
+  (deps  "recursion_indirect.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-  (action (with-accepted-exit-codes 1 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp recursion_indirect.c -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
+(action (with-accepted-exit-codes 1 (system "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion_indirect.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types")))
 )
-(rule
+(rule ; SHOW TEST COMMAND #0 OF TEST FILE "recursion_indirect.c"
   (alias "recursion_indirect.0.exec.show")
-  (deps "recursion_indirect.c" "extern_defs.h" "single_entry.is" (package frama-c) (package "frama-c-vernfr") (package "frama-c-wp") (universe))
+  (deps  "recursion_indirect.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-  (action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp recursion_indirect.c -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion_indirect.0.res.log\" 2> \"recursion_indirect.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    recursion_indirect.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"recursion_indirect.0.res.unfiltered-log\" 2> \"recursion_indirect.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "recursion_indirect.0.exec.diff")
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-  (action (diff "../oracle/recursion_indirect.0.res.oracle" "recursion_indirect.0.res.log"))
+(action (diff "../oracle/recursion_indirect.0.res.oracle" "recursion_indirect.0.res.log"))
 )
 (rule
   (alias "recursion_indirect.0.exec.diff")
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-  (action (diff "../oracle/recursion_indirect.0.err.oracle" "recursion_indirect.0.err.log"))
+(action (diff "../oracle/recursion_indirect.0.err.oracle" "recursion_indirect.0.err.log"))
 )
 (alias (name "recursion_indirect.diff")
   (deps (alias "recursion_indirect.0.exec.diff"))
@@ -571,10 +711,20 @@
   (deps (alias "unsupported_calls.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/unsupported_calls.c
   (alias "unsupported_calls.0.exec.wtests")
-  (targets "unsupported_calls.0.err.log" "unsupported_calls.0.res.log"  )
+  (targets "unsupported_calls.0.err.unfiltered-log" "unsupported_calls.0.res.unfiltered-log"  )
   (deps "unsupported_calls.0.exec.wtests" "../oracle/unsupported_calls.0.res.oracle" "../oracle/unsupported_calls.0.err.oracle"  "unsupported_calls.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "unsupported_calls.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.log\" 2> \"unsupported_calls.0.err.log\"" ))
+(action (run frama-c-wtests -brief "unsupported_calls.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.unfiltered-log\" 2> \"unsupported_calls.0.err.unfiltered-log\""  "cat unsupported_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"unsupported_calls.0.res.log\"" "cat unsupported_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"unsupported_calls.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "unsupported_calls.c"
+  (deps "unsupported_calls.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "unsupported_calls.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat unsupported_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "unsupported_calls.c"
+  (deps "unsupported_calls.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "unsupported_calls.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat unsupported_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "unsupported_calls.c"
   (alias "unsupported_calls.0.exec")
@@ -586,7 +736,7 @@
   (alias "unsupported_calls.0.exec.show")
   (deps  "unsupported_calls.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.log\" 2> \"unsupported_calls.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.unfiltered-log\" 2> \"unsupported_calls.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "unsupported_calls.0.exec.diff")
@@ -613,10 +763,20 @@
   (deps (alias "loop_good.0.exec")(alias "loop_good.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/loop_good.c
   (alias "loop_good.0.exec.wtests")
-  (targets "loop_good.0.err.log" "loop_good.0.res.log"  )
+  (targets "loop_good.0.err.unfiltered-log" "loop_good.0.res.unfiltered-log"  )
   (deps "loop_good.0.exec.wtests" "../oracle/loop_good.0.res.oracle" "../oracle/loop_good.0.err.oracle"  "loop_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "loop_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_good.0.res.log\" 2> \"loop_good.0.err.log\"" ))
+(action (run frama-c-wtests -brief "loop_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_good.0.res.unfiltered-log\" 2> \"loop_good.0.err.unfiltered-log\""  "cat loop_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_good.0.res.log\"" "cat loop_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_good.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "loop_good.c"
+  (deps "loop_good.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_good.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "loop_good.c"
+  (deps "loop_good.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_good.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "loop_good.c"
   (alias "loop_good.0.exec")
@@ -628,7 +788,7 @@
   (alias "loop_good.0.exec.show")
   (deps  "loop_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_good.0.res.log\" 2> \"loop_good.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"loop_good.0.res.unfiltered-log\" 2> \"loop_good.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "loop_good.0.exec.diff")
@@ -650,10 +810,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/loop_good.c
   (alias "loop_good.1.exec.wtests")
-  (targets "loop_good.1.err.log" "loop_good.1.res.log"  )
+  (targets "loop_good.1.err.unfiltered-log" "loop_good.1.res.unfiltered-log"  )
   (deps "loop_good.1.exec.wtests" "../oracle/loop_good.1.res.oracle" "../oracle/loop_good.1.err.oracle"  "loop_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "loop_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"loop_good.1.res.log\" 2> \"loop_good.1.err.log\"" ))
+(action (run frama-c-wtests -brief "loop_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"loop_good.1.res.unfiltered-log\" 2> \"loop_good.1.err.unfiltered-log\""  "cat loop_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_good.1.res.log\"" "cat loop_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"loop_good.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "loop_good.c"
+  (deps "loop_good.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_good.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "loop_good.c"
+  (deps "loop_good.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "loop_good.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat loop_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "loop_good.c"
   (alias "loop_good.1.exec")
@@ -665,7 +835,7 @@
   (alias "loop_good.1.exec.show")
   (deps  "loop_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"loop_good.1.res.log\" 2> \"loop_good.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    loop_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"loop_good.1.res.unfiltered-log\" 2> \"loop_good.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "loop_good.1.exec.diff")
@@ -685,22 +855,6 @@
   (deps (alias "loop_good.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
 )
-(alias (name disabled_runtest)
-  (deps (alias disabled_runtest_config)))
-(alias (name runtest)
-  (deps (alias disabled_runtest)))
-(alias (name runtest_config)
-  (deps (alias disabled_runtest_config)))
-(rule ; Warns when some test conditions are disabled
-  (alias disabled_runtest_config)
-  (deps (universe))
-  (enabled_if (or false  (not %{lib-available:frama-c-vernfr.core}) (not %{lib-available:frama-c-wp.core})))
-  (action (progn (echo "WARNING: Enabling conditions of some tests are false for @tests/call_order/runtest_config\n")
-                 (echo "- \%{lib-available:frama-c-vernfr.core}: " %{lib-available:frama-c-vernfr.core} "\n")
-                 (echo "- \%{lib-available:frama-c-wp.core}: " %{lib-available:frama-c-wp.core} "\n")
-  ))
-)
-
 ; TEST FILE "entry_undefined.c"
 (alias (name "entry_undefined.wtests")
   (deps (alias "entry_undefined.0.exec.wtests"))) ; to performs all sub-tests related to a file
@@ -708,10 +862,20 @@
   (deps (alias "entry_undefined.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/entry_undefined.c
   (alias "entry_undefined.0.exec.wtests")
-  (targets "entry_undefined.0.err.log" "entry_undefined.0.res.log"  )
+  (targets "entry_undefined.0.err.unfiltered-log" "entry_undefined.0.res.unfiltered-log"  )
   (deps "entry_undefined.0.exec.wtests" "../oracle/entry_undefined.0.res.oracle" "../oracle/entry_undefined.0.err.oracle"  "entry_undefined.c"  "extern_defs.h" "entry_undefined.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_undefined.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_undefined.c  -vernfr -nfr-ispec entry_undefined.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_undefined.0.res.log\" 2> \"entry_undefined.0.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_undefined.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_undefined.c  -vernfr -nfr-ispec entry_undefined.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_undefined.0.res.unfiltered-log\" 2> \"entry_undefined.0.err.unfiltered-log\""  "cat entry_undefined.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_undefined.0.res.log\"" "cat entry_undefined.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_undefined.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "entry_undefined.c"
+  (deps "entry_undefined.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_undefined.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_undefined.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "entry_undefined.c"
+  (deps "entry_undefined.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_undefined.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_undefined.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "entry_undefined.c"
   (alias "entry_undefined.0.exec")
@@ -723,7 +887,7 @@
   (alias "entry_undefined.0.exec.show")
   (deps  "entry_undefined.c"  "extern_defs.h" "entry_undefined.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_undefined.c  -vernfr -nfr-ispec entry_undefined.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_undefined.0.res.log\" 2> \"entry_undefined.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_undefined.c  -vernfr -nfr-ispec entry_undefined.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_undefined.0.res.unfiltered-log\" 2> \"entry_undefined.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_undefined.0.exec.diff")
@@ -750,10 +914,20 @@
   (deps (alias "user_annotations_bad.0.exec")(alias "user_annotations_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/user_annotations_bad.c
   (alias "user_annotations_bad.0.exec.wtests")
-  (targets "user_annotations_bad.0.err.log" "user_annotations_bad.0.res.log"  )
+  (targets "user_annotations_bad.0.err.unfiltered-log" "user_annotations_bad.0.res.unfiltered-log"  )
   (deps "user_annotations_bad.0.exec.wtests" "../oracle/user_annotations_bad.0.res.oracle" "../oracle/user_annotations_bad.0.err.oracle"  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "user_annotations_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.0.res.log\" 2> \"user_annotations_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "user_annotations_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.0.res.unfiltered-log\" 2> \"user_annotations_bad.0.err.unfiltered-log\""  "cat user_annotations_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"user_annotations_bad.0.res.log\"" "cat user_annotations_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"user_annotations_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "user_annotations_bad.c"
+  (deps "user_annotations_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "user_annotations_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat user_annotations_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "user_annotations_bad.c"
+  (deps "user_annotations_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "user_annotations_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat user_annotations_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "user_annotations_bad.c"
   (alias "user_annotations_bad.0.exec")
@@ -765,7 +939,7 @@
   (alias "user_annotations_bad.0.exec.show")
   (deps  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.0.res.log\" 2> \"user_annotations_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.0.res.unfiltered-log\" 2> \"user_annotations_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "user_annotations_bad.0.exec.diff")
@@ -787,10 +961,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/user_annotations_bad.c
   (alias "user_annotations_bad.1.exec.wtests")
-  (targets "user_annotations_bad.1.err.log" "user_annotations_bad.1.res.log"  )
+  (targets "user_annotations_bad.1.err.unfiltered-log" "user_annotations_bad.1.res.unfiltered-log"  )
   (deps "user_annotations_bad.1.exec.wtests" "../oracle/user_annotations_bad.1.res.oracle" "../oracle/user_annotations_bad.1.err.oracle"  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "user_annotations_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.log\" 2> \"user_annotations_bad.1.err.log\"" ))
+(action (run frama-c-wtests -brief "user_annotations_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.unfiltered-log\" 2> \"user_annotations_bad.1.err.unfiltered-log\""  "cat user_annotations_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"user_annotations_bad.1.res.log\"" "cat user_annotations_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"user_annotations_bad.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "user_annotations_bad.c"
+  (deps "user_annotations_bad.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "user_annotations_bad.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat user_annotations_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "user_annotations_bad.c"
+  (deps "user_annotations_bad.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "user_annotations_bad.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat user_annotations_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "user_annotations_bad.c"
   (alias "user_annotations_bad.1.exec")
@@ -802,7 +986,7 @@
   (alias "user_annotations_bad.1.exec.show")
   (deps  "user_annotations_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.log\" 2> \"user_annotations_bad.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    user_annotations_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -nfr-call-order-keep-annotations -keep-unused-functions all -keep-unused-types > \"user_annotations_bad.1.res.unfiltered-log\" 2> \"user_annotations_bad.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "user_annotations_bad.1.exec.diff")
@@ -829,10 +1013,20 @@
   (deps (alias "entry_order_empty.0.exec")(alias "entry_order_empty.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/entry_order_empty.c
   (alias "entry_order_empty.0.exec.wtests")
-  (targets "entry_order_empty.0.err.log" "entry_order_empty.0.res.log"  )
+  (targets "entry_order_empty.0.err.unfiltered-log" "entry_order_empty.0.res.unfiltered-log"  )
   (deps "entry_order_empty.0.exec.wtests" "../oracle/entry_order_empty.0.res.oracle" "../oracle/entry_order_empty.0.err.oracle"  "entry_order_empty.c"  "entry_order_empty.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_empty.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_empty.0.res.log\" 2> \"entry_order_empty.0.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_order_empty.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_empty.0.res.unfiltered-log\" 2> \"entry_order_empty.0.err.unfiltered-log\""  "cat entry_order_empty.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_empty.0.res.log\"" "cat entry_order_empty.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_empty.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "entry_order_empty.c"
+  (deps "entry_order_empty.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_empty.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_empty.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "entry_order_empty.c"
+  (deps "entry_order_empty.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_empty.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_empty.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "entry_order_empty.c"
   (alias "entry_order_empty.0.exec")
@@ -844,7 +1038,7 @@
   (alias "entry_order_empty.0.exec.show")
   (deps  "entry_order_empty.c"  "entry_order_empty.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_empty.0.res.log\" 2> \"entry_order_empty.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_empty.0.res.unfiltered-log\" 2> \"entry_order_empty.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_order_empty.0.exec.diff")
@@ -866,10 +1060,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/entry_order_empty.c
   (alias "entry_order_empty.1.exec.wtests")
-  (targets "entry_order_empty.1.err.log" "entry_order_empty.1.res.log"  )
+  (targets "entry_order_empty.1.err.unfiltered-log" "entry_order_empty.1.res.unfiltered-log"  )
   (deps "entry_order_empty.1.exec.wtests" "../oracle/entry_order_empty.1.res.oracle" "../oracle/entry_order_empty.1.err.oracle"  "entry_order_empty.c"  "entry_order_empty.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_empty.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_empty.1.res.log\" 2> \"entry_order_empty.1.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_order_empty.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_empty.1.res.unfiltered-log\" 2> \"entry_order_empty.1.err.unfiltered-log\""  "cat entry_order_empty.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_empty.1.res.log\"" "cat entry_order_empty.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_empty.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "entry_order_empty.c"
+  (deps "entry_order_empty.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_empty.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_empty.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "entry_order_empty.c"
+  (deps "entry_order_empty.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_empty.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_empty.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "entry_order_empty.c"
   (alias "entry_order_empty.1.exec")
@@ -881,7 +1085,7 @@
   (alias "entry_order_empty.1.exec.show")
   (deps  "entry_order_empty.c"  "entry_order_empty.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_empty.1.res.log\" 2> \"entry_order_empty.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_empty.c  -vernfr -nfr-ispec entry_order_empty.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_order_empty.1.res.unfiltered-log\" 2> \"entry_order_empty.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_order_empty.1.exec.diff")
@@ -908,10 +1112,20 @@
   (deps (alias "expression_calls.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/expression_calls.c
   (alias "expression_calls.0.exec.wtests")
-  (targets "expression_calls.0.err.log" "expression_calls.0.res.log"  )
+  (targets "expression_calls.0.err.unfiltered-log" "expression_calls.0.res.unfiltered-log"  )
   (deps "expression_calls.0.exec.wtests" "../oracle/expression_calls.0.res.oracle" "../oracle/expression_calls.0.err.oracle"  "expression_calls.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "expression_calls.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.log\" 2> \"expression_calls.0.err.log\"" ))
+(action (run frama-c-wtests -brief "expression_calls.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.unfiltered-log\" 2> \"expression_calls.0.err.unfiltered-log\""  "cat expression_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"expression_calls.0.res.log\"" "cat expression_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"expression_calls.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "expression_calls.c"
+  (deps "expression_calls.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "expression_calls.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat expression_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "expression_calls.c"
+  (deps "expression_calls.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "expression_calls.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat expression_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "expression_calls.c"
   (alias "expression_calls.0.exec")
@@ -923,7 +1137,7 @@
   (alias "expression_calls.0.exec.show")
   (deps  "expression_calls.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.log\" 2> \"expression_calls.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.unfiltered-log\" 2> \"expression_calls.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "expression_calls.0.exec.diff")
@@ -950,10 +1164,20 @@
   (deps (alias "call_order_ok.0.exec")(alias "call_order_ok.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_ok.c
   (alias "call_order_ok.0.exec.wtests")
-  (targets "call_order_ok.0.err.log" "call_order_ok.0.res.log"  )
+  (targets "call_order_ok.0.err.unfiltered-log" "call_order_ok.0.res.unfiltered-log"  )
   (deps "call_order_ok.0.exec.wtests" "../oracle/call_order_ok.0.res.oracle" "../oracle/call_order_ok.0.err.oracle"  "call_order_ok.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_ok.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.log\" 2> \"call_order_ok.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_ok.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.unfiltered-log\" 2> \"call_order_ok.0.err.unfiltered-log\""  "cat call_order_ok.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.0.res.log\"" "cat call_order_ok.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_ok.c"
+  (deps "call_order_ok.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_ok.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_ok.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_ok.c"
+  (deps "call_order_ok.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_ok.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_ok.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_ok.c"
   (alias "call_order_ok.0.exec")
@@ -965,7 +1189,7 @@
   (alias "call_order_ok.0.exec.show")
   (deps  "call_order_ok.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.log\" 2> \"call_order_ok.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.unfiltered-log\" 2> \"call_order_ok.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_ok.0.exec.diff")
@@ -987,10 +1211,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_ok.c
   (alias "call_order_ok.1.exec.wtests")
-  (targets "call_order_ok.1.err.log" "call_order_ok.1.res.log"  )
+  (targets "call_order_ok.1.err.unfiltered-log" "call_order_ok.1.res.unfiltered-log"  )
   (deps "call_order_ok.1.exec.wtests" "../oracle/call_order_ok.1.res.oracle" "../oracle/call_order_ok.1.err.oracle"  "call_order_ok.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_ok.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_ok.1.res.log\" 2> \"call_order_ok.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_ok.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_ok.1.res.unfiltered-log\" 2> \"call_order_ok.1.err.unfiltered-log\""  "cat call_order_ok.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.1.res.log\"" "cat call_order_ok.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_ok.c"
+  (deps "call_order_ok.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_ok.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_ok.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_ok.c"
+  (deps "call_order_ok.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_ok.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_ok.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_ok.c"
   (alias "call_order_ok.1.exec")
@@ -1002,7 +1236,7 @@
   (alias "call_order_ok.1.exec.show")
   (deps  "call_order_ok.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_ok.1.res.log\" 2> \"call_order_ok.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_ok.1.res.unfiltered-log\" 2> \"call_order_ok.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_ok.1.exec.diff")
@@ -1029,10 +1263,20 @@
   (deps (alias "simple_call_order_good.0.exec")(alias "simple_call_order_good.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/simple_call_order_good.c
   (alias "simple_call_order_good.0.exec.wtests")
-  (targets "simple_call_order_good.0.err.log" "simple_call_order_good.0.res.log"  )
+  (targets "simple_call_order_good.0.err.unfiltered-log" "simple_call_order_good.0.res.unfiltered-log"  )
   (deps "simple_call_order_good.0.exec.wtests" "../oracle/simple_call_order_good.0.res.oracle" "../oracle/simple_call_order_good.0.err.oracle"  "simple_call_order_good.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "simple_call_order_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.0.res.log\" 2> \"simple_call_order_good.0.err.log\"" ))
+(action (run frama-c-wtests -brief "simple_call_order_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.0.res.unfiltered-log\" 2> \"simple_call_order_good.0.err.unfiltered-log\""  "cat simple_call_order_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_good.0.res.log\"" "cat simple_call_order_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_good.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "simple_call_order_good.c"
+  (deps "simple_call_order_good.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_good.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "simple_call_order_good.c"
+  (deps "simple_call_order_good.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_good.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "simple_call_order_good.c"
   (alias "simple_call_order_good.0.exec")
@@ -1044,7 +1288,7 @@
   (alias "simple_call_order_good.0.exec.show")
   (deps  "simple_call_order_good.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.0.res.log\" 2> \"simple_call_order_good.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.0.res.unfiltered-log\" 2> \"simple_call_order_good.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "simple_call_order_good.0.exec.diff")
@@ -1066,10 +1310,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/simple_call_order_good.c
   (alias "simple_call_order_good.1.exec.wtests")
-  (targets "simple_call_order_good.1.err.log" "simple_call_order_good.1.res.log"  )
+  (targets "simple_call_order_good.1.err.unfiltered-log" "simple_call_order_good.1.res.unfiltered-log"  )
   (deps "simple_call_order_good.1.exec.wtests" "../oracle/simple_call_order_good.1.res.oracle" "../oracle/simple_call_order_good.1.err.oracle"  "simple_call_order_good.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "simple_call_order_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.1.res.log\" 2> \"simple_call_order_good.1.err.log\"" ))
+(action (run frama-c-wtests -brief "simple_call_order_good.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.1.res.unfiltered-log\" 2> \"simple_call_order_good.1.err.unfiltered-log\""  "cat simple_call_order_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_good.1.res.log\"" "cat simple_call_order_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"simple_call_order_good.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "simple_call_order_good.c"
+  (deps "simple_call_order_good.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_good.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_good.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "simple_call_order_good.c"
+  (deps "simple_call_order_good.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "simple_call_order_good.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat simple_call_order_good.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "simple_call_order_good.c"
   (alias "simple_call_order_good.1.exec")
@@ -1081,7 +1335,7 @@
   (alias "simple_call_order_good.1.exec.show")
   (deps  "simple_call_order_good.c"  "extern_defs.h" "simple_call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.1.res.log\" 2> \"simple_call_order_good.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    simple_call_order_good.c  -vernfr -nfr-ispec simple_call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"simple_call_order_good.1.res.unfiltered-log\" 2> \"simple_call_order_good.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "simple_call_order_good.1.exec.diff")
@@ -1108,10 +1362,20 @@
   (deps (alias "goto_loop.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/goto_loop.c
   (alias "goto_loop.0.exec.wtests")
-  (targets "goto_loop.0.err.log" "goto_loop.0.res.log"  )
+  (targets "goto_loop.0.err.unfiltered-log" "goto_loop.0.res.unfiltered-log"  )
   (deps "goto_loop.0.exec.wtests" "../oracle/goto_loop.0.res.oracle" "../oracle/goto_loop.0.err.oracle"  "goto_loop.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "goto_loop.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    goto_loop.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"goto_loop.0.res.log\" 2> \"goto_loop.0.err.log\"" ))
+(action (run frama-c-wtests -brief "goto_loop.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    goto_loop.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"goto_loop.0.res.unfiltered-log\" 2> \"goto_loop.0.err.unfiltered-log\""  "cat goto_loop.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"goto_loop.0.res.log\"" "cat goto_loop.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"goto_loop.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "goto_loop.c"
+  (deps "goto_loop.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "goto_loop.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat goto_loop.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "goto_loop.c"
+  (deps "goto_loop.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "goto_loop.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat goto_loop.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "goto_loop.c"
   (alias "goto_loop.0.exec")
@@ -1123,7 +1387,7 @@
   (alias "goto_loop.0.exec.show")
   (deps  "goto_loop.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    goto_loop.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"goto_loop.0.res.log\" 2> \"goto_loop.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    goto_loop.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"goto_loop.0.res.unfiltered-log\" 2> \"goto_loop.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "goto_loop.0.exec.diff")
@@ -1150,10 +1414,20 @@
   (deps (alias "helper_good.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/helper_good.c
   (alias "helper_good.0.exec.wtests")
-  (targets "helper_good.0.err.log" "helper_good.0.res.log"  )
+  (targets "helper_good.0.err.unfiltered-log" "helper_good.0.res.unfiltered-log"  )
   (deps "helper_good.0.exec.wtests" "../oracle/helper_good.0.res.oracle" "../oracle/helper_good.0.err.oracle"  "helper_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "helper_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.log\" 2> \"helper_good.0.err.log\"" ))
+(action (run frama-c-wtests -brief "helper_good.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.unfiltered-log\" 2> \"helper_good.0.err.unfiltered-log\""  "cat helper_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_good.0.res.log\"" "cat helper_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_good.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "helper_good.c"
+  (deps "helper_good.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "helper_good.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat helper_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "helper_good.c"
+  (deps "helper_good.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "helper_good.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat helper_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "helper_good.c"
   (alias "helper_good.0.exec")
@@ -1165,7 +1439,7 @@
   (alias "helper_good.0.exec.show")
   (deps  "helper_good.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.log\" 2> \"helper_good.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.unfiltered-log\" 2> \"helper_good.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "helper_good.0.exec.diff")
@@ -1192,10 +1466,20 @@
   (deps (alias "call_order_havoc_bad.0.exec")(alias "call_order_havoc_bad.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_havoc_bad.c
   (alias "call_order_havoc_bad.0.exec.wtests")
-  (targets "call_order_havoc_bad.0.err.log" "call_order_havoc_bad.0.res.log"  )
+  (targets "call_order_havoc_bad.0.err.unfiltered-log" "call_order_havoc_bad.0.res.unfiltered-log"  )
   (deps "call_order_havoc_bad.0.exec.wtests" "../oracle/call_order_havoc_bad.0.res.oracle" "../oracle/call_order_havoc_bad.0.err.oracle"  "call_order_havoc_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.0.res.log\" 2> \"call_order_havoc_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.0.res.unfiltered-log\" 2> \"call_order_havoc_bad.0.err.unfiltered-log\""  "cat call_order_havoc_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_bad.0.res.log\"" "cat call_order_havoc_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_havoc_bad.c"
+  (deps "call_order_havoc_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_havoc_bad.c"
+  (deps "call_order_havoc_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_havoc_bad.c"
   (alias "call_order_havoc_bad.0.exec")
@@ -1207,7 +1491,7 @@
   (alias "call_order_havoc_bad.0.exec.show")
   (deps  "call_order_havoc_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.0.res.log\" 2> \"call_order_havoc_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.0.res.unfiltered-log\" 2> \"call_order_havoc_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_bad.0.exec.diff")
@@ -1229,10 +1513,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_havoc_bad.c
   (alias "call_order_havoc_bad.1.exec.wtests")
-  (targets "call_order_havoc_bad.1.err.log" "call_order_havoc_bad.1.res.log"  )
+  (targets "call_order_havoc_bad.1.err.unfiltered-log" "call_order_havoc_bad.1.res.unfiltered-log"  )
   (deps "call_order_havoc_bad.1.exec.wtests" "../oracle/call_order_havoc_bad.1.res.oracle" "../oracle/call_order_havoc_bad.1.err.oracle"  "call_order_havoc_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_havoc_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.1.res.log\" 2> \"call_order_havoc_bad.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_havoc_bad.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.1.res.unfiltered-log\" 2> \"call_order_havoc_bad.1.err.unfiltered-log\""  "cat call_order_havoc_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_bad.1.res.log\"" "cat call_order_havoc_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_havoc_bad.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_havoc_bad.c"
+  (deps "call_order_havoc_bad.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_bad.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_bad.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_havoc_bad.c"
+  (deps "call_order_havoc_bad.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_havoc_bad.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_havoc_bad.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_havoc_bad.c"
   (alias "call_order_havoc_bad.1.exec")
@@ -1244,7 +1538,7 @@
   (alias "call_order_havoc_bad.1.exec.show")
   (deps  "call_order_havoc_bad.c"  "extern_defs.h" "call_order_havoc.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.1.res.log\" 2> \"call_order_havoc_bad.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_havoc_bad.c  -vernfr -nfr-ispec call_order_havoc.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_havoc_bad.1.res.unfiltered-log\" 2> \"call_order_havoc_bad.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_havoc_bad.1.exec.diff")
@@ -1271,10 +1565,20 @@
   (deps (alias "call_order_bad1.0.exec")(alias "call_order_bad1.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_bad1.c
   (alias "call_order_bad1.0.exec.wtests")
-  (targets "call_order_bad1.0.err.log" "call_order_bad1.0.res.log"  )
+  (targets "call_order_bad1.0.err.unfiltered-log" "call_order_bad1.0.res.unfiltered-log"  )
   (deps "call_order_bad1.0.exec.wtests" "../oracle/call_order_bad1.0.res.oracle" "../oracle/call_order_bad1.0.err.oracle"  "call_order_bad1.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_bad1.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad1.0.res.log\" 2> \"call_order_bad1.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_bad1.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad1.0.res.unfiltered-log\" 2> \"call_order_bad1.0.err.unfiltered-log\""  "cat call_order_bad1.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad1.0.res.log\"" "cat call_order_bad1.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad1.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_bad1.c"
+  (deps "call_order_bad1.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad1.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad1.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_bad1.c"
+  (deps "call_order_bad1.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad1.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad1.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_bad1.c"
   (alias "call_order_bad1.0.exec")
@@ -1286,7 +1590,7 @@
   (alias "call_order_bad1.0.exec.show")
   (deps  "call_order_bad1.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad1.0.res.log\" 2> \"call_order_bad1.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad1.0.res.unfiltered-log\" 2> \"call_order_bad1.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_bad1.0.exec.diff")
@@ -1308,10 +1612,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_bad1.c
   (alias "call_order_bad1.1.exec.wtests")
-  (targets "call_order_bad1.1.err.log" "call_order_bad1.1.res.log"  )
+  (targets "call_order_bad1.1.err.unfiltered-log" "call_order_bad1.1.res.unfiltered-log"  )
   (deps "call_order_bad1.1.exec.wtests" "../oracle/call_order_bad1.1.res.oracle" "../oracle/call_order_bad1.1.err.oracle"  "call_order_bad1.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_bad1.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad1.1.res.log\" 2> \"call_order_bad1.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_bad1.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad1.1.res.unfiltered-log\" 2> \"call_order_bad1.1.err.unfiltered-log\""  "cat call_order_bad1.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad1.1.res.log\"" "cat call_order_bad1.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad1.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_bad1.c"
+  (deps "call_order_bad1.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad1.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad1.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_bad1.c"
+  (deps "call_order_bad1.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad1.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad1.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_bad1.c"
   (alias "call_order_bad1.1.exec")
@@ -1323,7 +1637,7 @@
   (alias "call_order_bad1.1.exec.show")
   (deps  "call_order_bad1.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad1.1.res.log\" 2> \"call_order_bad1.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad1.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad1.1.res.unfiltered-log\" 2> \"call_order_bad1.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_bad1.1.exec.diff")
@@ -1350,10 +1664,20 @@
   (deps (alias "repeated_entry_bad.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/repeated_entry_bad.c
   (alias "repeated_entry_bad.0.exec.wtests")
-  (targets "repeated_entry_bad.0.err.log" "repeated_entry_bad.0.res.log"  )
+  (targets "repeated_entry_bad.0.err.unfiltered-log" "repeated_entry_bad.0.res.unfiltered-log"  )
   (deps "repeated_entry_bad.0.exec.wtests" "../oracle/repeated_entry_bad.0.res.oracle" "../oracle/repeated_entry_bad.0.err.oracle"  "repeated_entry_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "repeated_entry_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    repeated_entry_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"repeated_entry_bad.0.res.log\" 2> \"repeated_entry_bad.0.err.log\"" ))
+(action (run frama-c-wtests -brief "repeated_entry_bad.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    repeated_entry_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"repeated_entry_bad.0.res.unfiltered-log\" 2> \"repeated_entry_bad.0.err.unfiltered-log\""  "cat repeated_entry_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"repeated_entry_bad.0.res.log\"" "cat repeated_entry_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"repeated_entry_bad.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "repeated_entry_bad.c"
+  (deps "repeated_entry_bad.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "repeated_entry_bad.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat repeated_entry_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "repeated_entry_bad.c"
+  (deps "repeated_entry_bad.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "repeated_entry_bad.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat repeated_entry_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "repeated_entry_bad.c"
   (alias "repeated_entry_bad.0.exec")
@@ -1365,7 +1689,7 @@
   (alias "repeated_entry_bad.0.exec.show")
   (deps  "repeated_entry_bad.c"  "extern_defs.h" "single_entry.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    repeated_entry_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"repeated_entry_bad.0.res.log\" 2> \"repeated_entry_bad.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    repeated_entry_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"repeated_entry_bad.0.res.unfiltered-log\" 2> \"repeated_entry_bad.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "repeated_entry_bad.0.exec.diff")
@@ -1392,10 +1716,20 @@
   (deps (alias "call_order_bad2.0.exec")(alias "call_order_bad2.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/call_order_bad2.c
   (alias "call_order_bad2.0.exec.wtests")
-  (targets "call_order_bad2.0.err.log" "call_order_bad2.0.res.log"  )
+  (targets "call_order_bad2.0.err.unfiltered-log" "call_order_bad2.0.res.unfiltered-log"  )
   (deps "call_order_bad2.0.exec.wtests" "../oracle/call_order_bad2.0.res.oracle" "../oracle/call_order_bad2.0.err.oracle"  "call_order_bad2.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_bad2.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad2.0.res.log\" 2> \"call_order_bad2.0.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_bad2.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad2.0.res.unfiltered-log\" 2> \"call_order_bad2.0.err.unfiltered-log\""  "cat call_order_bad2.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad2.0.res.log\"" "cat call_order_bad2.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad2.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "call_order_bad2.c"
+  (deps "call_order_bad2.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad2.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad2.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "call_order_bad2.c"
+  (deps "call_order_bad2.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad2.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad2.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "call_order_bad2.c"
   (alias "call_order_bad2.0.exec")
@@ -1407,7 +1741,7 @@
   (alias "call_order_bad2.0.exec.show")
   (deps  "call_order_bad2.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad2.0.res.log\" 2> \"call_order_bad2.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_bad2.0.res.unfiltered-log\" 2> \"call_order_bad2.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_bad2.0.exec.diff")
@@ -1429,10 +1763,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/call_order_bad2.c
   (alias "call_order_bad2.1.exec.wtests")
-  (targets "call_order_bad2.1.err.log" "call_order_bad2.1.res.log"  )
+  (targets "call_order_bad2.1.err.unfiltered-log" "call_order_bad2.1.res.unfiltered-log"  )
   (deps "call_order_bad2.1.exec.wtests" "../oracle/call_order_bad2.1.res.oracle" "../oracle/call_order_bad2.1.err.oracle"  "call_order_bad2.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "call_order_bad2.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad2.1.res.log\" 2> \"call_order_bad2.1.err.log\"" ))
+(action (run frama-c-wtests -brief "call_order_bad2.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad2.1.res.unfiltered-log\" 2> \"call_order_bad2.1.err.unfiltered-log\""  "cat call_order_bad2.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad2.1.res.log\"" "cat call_order_bad2.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_bad2.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "call_order_bad2.c"
+  (deps "call_order_bad2.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad2.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad2.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "call_order_bad2.c"
+  (deps "call_order_bad2.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "call_order_bad2.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat call_order_bad2.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "call_order_bad2.c"
   (alias "call_order_bad2.1.exec")
@@ -1444,7 +1788,7 @@
   (alias "call_order_bad2.1.exec.show")
   (deps  "call_order_bad2.c"  "devices.h" "call_order.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad2.1.res.log\" 2> \"call_order_bad2.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_bad2.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"call_order_bad2.1.res.unfiltered-log\" 2> \"call_order_bad2.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "call_order_bad2.1.exec.diff")
@@ -1471,10 +1815,20 @@
   (deps (alias "entry_params.0.exec")(alias "entry_params.1.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/entry_params.c
   (alias "entry_params.0.exec.wtests")
-  (targets "entry_params.0.err.log" "entry_params.0.res.log"  )
+  (targets "entry_params.0.err.unfiltered-log" "entry_params.0.res.unfiltered-log"  )
   (deps "entry_params.0.exec.wtests" "../oracle/entry_params.0.res.oracle" "../oracle/entry_params.0.err.oracle"  "entry_params.c"  "extern_defs.h" "entry_params.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_params.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_params.0.res.log\" 2> \"entry_params.0.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_params.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_params.0.res.unfiltered-log\" 2> \"entry_params.0.err.unfiltered-log\""  "cat entry_params.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.0.res.log\"" "cat entry_params.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "entry_params.c"
+  (deps "entry_params.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_params.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_params.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "entry_params.c"
+  (deps "entry_params.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_params.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_params.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "entry_params.c"
   (alias "entry_params.0.exec")
@@ -1486,7 +1840,7 @@
   (alias "entry_params.0.exec.show")
   (deps  "entry_params.c"  "extern_defs.h" "entry_params.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_params.0.res.log\" 2> \"entry_params.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_params.0.res.unfiltered-log\" 2> \"entry_params.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_params.0.exec.diff")
@@ -1508,10 +1862,20 @@
 )
 (rule ; TEST #1 OF TEST FILE tests/call_order/entry_params.c
   (alias "entry_params.1.exec.wtests")
-  (targets "entry_params.1.err.log" "entry_params.1.res.log"  )
+  (targets "entry_params.1.err.unfiltered-log" "entry_params.1.res.unfiltered-log"  )
   (deps "entry_params.1.exec.wtests" "../oracle/entry_params.1.res.oracle" "../oracle/entry_params.1.err.oracle"  "entry_params.c"  "extern_defs.h" "entry_params.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_params.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_params.1.res.log\" 2> \"entry_params.1.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_params.1.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_params.1.res.unfiltered-log\" 2> \"entry_params.1.err.unfiltered-log\""  "cat entry_params.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.1.res.log\"" "cat entry_params.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.1.err.log\""))
+)
+(rule ; FILTER RES #1 OF TEST FILE "entry_params.c"
+  (deps "entry_params.1.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_params.1.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_params.1.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #1 OF TEST FILE "entry_params.c"
+  (deps "entry_params.1.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_params.1.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_params.1.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #1 OF TEST FILE "entry_params.c"
   (alias "entry_params.1.exec")
@@ -1523,7 +1887,7 @@
   (alias "entry_params.1.exec.show")
   (deps  "entry_params.c"  "extern_defs.h" "entry_params.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_params.1.res.log\" 2> \"entry_params.1.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -nfr-no-call-order-wp -nfr-call-order-print -keep-unused-functions all -keep-unused-types > \"entry_params.1.res.unfiltered-log\" 2> \"entry_params.1.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_params.1.exec.diff")
@@ -1550,10 +1914,20 @@
   (deps (alias "entry_order_many.0.exec"))) ; to reproduce and visualize the all sub-test outputs related to a file
 (rule ; TEST #0 OF TEST FILE tests/call_order/entry_order_many.c
   (alias "entry_order_many.0.exec.wtests")
-  (targets "entry_order_many.0.err.log" "entry_order_many.0.res.log"  )
+  (targets "entry_order_many.0.err.unfiltered-log" "entry_order_many.0.res.unfiltered-log"  )
   (deps "entry_order_many.0.exec.wtests" "../oracle/entry_order_many.0.res.oracle" "../oracle/entry_order_many.0.err.oracle"  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp") )
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (run frama-c-wtests -brief "entry_order_many.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"" ))
+(action (run frama-c-wtests -brief "entry_order_many.0.exec.wtests" "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.unfiltered-log\" 2> \"entry_order_many.0.err.unfiltered-log\""  "cat entry_order_many.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_many.0.res.log\"" "cat entry_order_many.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_order_many.0.err.log\""))
+)
+(rule ; FILTER RES #0 OF TEST FILE "entry_order_many.c"
+  (deps "entry_order_many.0.res.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_many.0.res.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_many.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
+)
+(rule ; FILTER ERR #0 OF TEST FILE "entry_order_many.c"
+  (deps "entry_order_many.0.err.unfiltered-log")
+         (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+(action (with-stdout-to "entry_order_many.0.err.log" (with-accepted-exit-codes (or 0 1 2 125) (system "cat entry_order_many.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g'"))))
 )
 (rule ; REPRODUCE TEST #0 OF TEST FILE "entry_order_many.c"
   (alias "entry_order_many.0.exec")
@@ -1565,7 +1939,7 @@
   (alias "entry_order_many.0.exec.show")
   (deps  "entry_order_many.c"  "extern_defs.h" "entry_order_many.is" (package frama-c)  (package "frama-c-vernfr") (package "frama-c-wp")  (universe))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
-(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.log\" 2> \"entry_order_many.0.err.log\"'"))
+(action (system "echo 'frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_order_many.c  -vernfr -nfr-ispec entry_order_many.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_order_many.0.res.unfiltered-log\" 2> \"entry_order_many.0.err.unfiltered-log\"'"))
 )
 (rule
   (alias "entry_order_many.0.exec.diff")
@@ -1584,4 +1958,19 @@
 (alias (name "runtest_config")
   (deps (alias "entry_order_many.diff"))
   (enabled_if (and true %{lib-available:frama-c-vernfr.core} %{lib-available:frama-c-wp.core}))
+)
+(alias (name disabled_runtest)
+  (deps (alias disabled_runtest_config)))
+(alias (name runtest)
+  (deps (alias disabled_runtest)))
+(alias (name runtest_config)
+  (deps (alias disabled_runtest_config)))
+(rule ; Warns when some test conditions are disabled
+  (alias disabled_runtest_config)
+  (deps (universe))
+  (enabled_if (or false  (not %{lib-available:frama-c-vernfr.core}) (not %{lib-available:frama-c-wp.core})))
+  (action (progn (echo "WARNING: Enabling conditions of some tests are false for @tests/call_order/runtest_config\n")
+                 (echo "- \%{lib-available:frama-c-vernfr.core}: " %{lib-available:frama-c-vernfr.core} "\n")
+                 (echo "- \%{lib-available:frama-c-wp.core}: " %{lib-available:frama-c-wp.core} "\n")
+  ))
 )

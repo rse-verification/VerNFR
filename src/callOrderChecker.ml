@@ -761,8 +761,9 @@ class externalCallOrderChecker ispec = object (self)
         let bhv = [] in
         let prop = [] in
         Options.Self.feedback
-          "Running WP internally on %d generated call-order harness(es); WP output is logged to the configured file"
-          (Cil_datatype.Kf.Set.cardinal harness_kfs);
+          "Running WP internally on %d generated call-order harness(es); WP output is logged to %s"
+          (Cil_datatype.Kf.Set.cardinal harness_kfs)
+          log_file;
         let run_wp () =
           (* WP and the kernel may emit quite a bit of progress/spec-generation
              output while building and proving the harness VCs. Keep that noise

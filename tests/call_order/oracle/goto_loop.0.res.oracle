@@ -1,7 +1,7 @@
 [kernel] Parsing goto_loop.c (with preprocessing)
 [nfr] Parsed ispec successfully!
 [nfr] Running externalCallOrderChecker
-[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to the configured file
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt.<pid>
 [nfr] Warning: WP could not analyze __nfr_call_order_harness_step, so its external call order was not verified
 [nfr] Call-order WP proved 0/0 call-order check(s)
 [wp] Deferred error message was emitted during execution:

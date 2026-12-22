@@ -3,5 +3,5 @@
 [nfr] Running externalCallOrderChecker
 [nfr] Warning: Entry point declared_only is not defined, so its external call order cannot be verified
 [nfr] Warning: Entry point missing is not defined, so its external call order cannot be verified
-[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to the configured file
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt.<pid>
 [nfr] Call-order WP proved 1/1 call-order check(s)

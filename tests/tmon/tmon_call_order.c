@@ -1,5 +1,6 @@
 /* run.config
    DEPS: tmon.c sensors.h warnings.h utils.h tmon.h rtdb.h tmon.is
+   FILTER: sed -E -e 's/nfr-log.txt\.[0-9]+/nfr-log.txt.<pid>/g'
    STDOPT: +"-nfr-ispec" +"tmon.is" +"-nfr-external-call-order"
 */
 

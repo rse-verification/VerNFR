@@ -2,5 +2,5 @@
 [nfr] Parsed ispec successfully!
 [nfr] Running externalCallOrderChecker
 [nfr] WARNING: Keeping user ACSL annotations in call-order proofs may be unsound; WP may use them as hypotheses
-[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to the configured file
+[nfr] Running WP internally on 1 generated call-order harness(es); WP output is logged to nfr-log.txt.<pid>
 [nfr] Call-order WP proved 1/1 call-order check(s)

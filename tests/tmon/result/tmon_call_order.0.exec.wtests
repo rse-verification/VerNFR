@@ -1,9 +1,13 @@
 {
   "dir": "tests/tmon/result",
   "info": "TEST #0 OF TEST FILE tests/tmon/tmon_call_order.c",
-  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    tmon_call_order.c  -vernfr -keep-unused-functions \"all\" -keep-unused-types -nfr-ispec tmon.is -nfr-external-call-order > \"tmon_call_order.0.res.log\" 2> \"tmon_call_order.0.err.log\"",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    tmon_call_order.c  -vernfr -keep-unused-functions \"all\" -keep-unused-types -nfr-ispec tmon.is -nfr-external-call-order > \"tmon_call_order.0.res.unfiltered-log\" 2> \"tmon_call_order.0.err.unfiltered-log\"",
   "out": "tmon_call_order.0.res.log",
   "err": "tmon_call_order.0.err.log",
+  "tmpout": "tmon_call_order.0.res.unfiltered-log",
+  "tmperr": "tmon_call_order.0.err.unfiltered-log",
+  "sedout": "cat tmon_call_order.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"tmon_call_order.0.res.log\"",
+  "sederr": "cat tmon_call_order.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"tmon_call_order.0.err.log\"",
   "oracle_out": "../oracle/tmon_call_order.0.res.oracle",
   "oracle_err": "../oracle/tmon_call_order.0.err.oracle"
 }

@@ -1,10 +1,14 @@
 {
   "dir": "tests/call_order/result",
   "info": "TEST #0 OF TEST FILE tests/call_order/unsupported_calls.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.unfiltered-log\" 2> \"unsupported_calls.0.err.unfiltered-log\"",
   "ret_code": 1,
-  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    unsupported_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"unsupported_calls.0.res.log\" 2> \"unsupported_calls.0.err.log\"",
   "out": "unsupported_calls.0.res.log",
   "err": "unsupported_calls.0.err.log",
+  "tmpout": "unsupported_calls.0.res.unfiltered-log",
+  "tmperr": "unsupported_calls.0.err.unfiltered-log",
+  "sedout": "cat unsupported_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"unsupported_calls.0.res.log\"",
+  "sederr": "cat unsupported_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"unsupported_calls.0.err.log\"",
   "oracle_out": "../oracle/unsupported_calls.0.res.oracle",
   "oracle_err": "../oracle/unsupported_calls.0.err.oracle"
 }

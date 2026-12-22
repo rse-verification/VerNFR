@@ -1,9 +1,13 @@
 {
   "dir": "tests/call_order/result",
   "info": "TEST #0 OF TEST FILE tests/call_order/expression_calls.c",
-  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.log\" 2> \"expression_calls.0.err.log\"",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    expression_calls.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"expression_calls.0.res.unfiltered-log\" 2> \"expression_calls.0.err.unfiltered-log\"",
   "out": "expression_calls.0.res.log",
   "err": "expression_calls.0.err.log",
+  "tmpout": "expression_calls.0.res.unfiltered-log",
+  "tmperr": "expression_calls.0.err.unfiltered-log",
+  "sedout": "cat expression_calls.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"expression_calls.0.res.log\"",
+  "sederr": "cat expression_calls.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"expression_calls.0.err.log\"",
   "oracle_out": "../oracle/expression_calls.0.res.oracle",
   "oracle_err": "../oracle/expression_calls.0.err.oracle"
 }
