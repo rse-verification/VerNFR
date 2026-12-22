@@ -1,0 +1,6 @@
+module m1 {
+  entry_functions: { int p_init(const int x, int *p), void p_main(int x) }
+  entry_order: { p_init < p_main }
+  external_calls: { extern_defs.h: { void foo(void), void bar(void) } }
+  external_call_order: { foo < bar }
+}

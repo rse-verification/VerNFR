@@ -1,0 +1,13 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/repeated_entry_bad.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    repeated_entry_bad.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"repeated_entry_bad.0.res.unfiltered-log\" 2> \"repeated_entry_bad.0.err.unfiltered-log\"",
+  "out": "repeated_entry_bad.0.res.log",
+  "err": "repeated_entry_bad.0.err.log",
+  "tmpout": "repeated_entry_bad.0.res.unfiltered-log",
+  "tmperr": "repeated_entry_bad.0.err.unfiltered-log",
+  "sedout": "cat repeated_entry_bad.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"repeated_entry_bad.0.res.log\"",
+  "sederr": "cat repeated_entry_bad.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"repeated_entry_bad.0.err.log\"",
+  "oracle_out": "../oracle/repeated_entry_bad.0.res.oracle",
+  "oracle_err": "../oracle/repeated_entry_bad.0.err.oracle"
+}

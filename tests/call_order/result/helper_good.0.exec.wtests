@@ -1,0 +1,13 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/helper_good.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    helper_good.c  -vernfr -nfr-ispec single_entry.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"helper_good.0.res.unfiltered-log\" 2> \"helper_good.0.err.unfiltered-log\"",
+  "out": "helper_good.0.res.log",
+  "err": "helper_good.0.err.log",
+  "tmpout": "helper_good.0.res.unfiltered-log",
+  "tmperr": "helper_good.0.err.unfiltered-log",
+  "sedout": "cat helper_good.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_good.0.res.log\"",
+  "sederr": "cat helper_good.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"helper_good.0.err.log\"",
+  "oracle_out": "../oracle/helper_good.0.res.oracle",
+  "oracle_err": "../oracle/helper_good.0.err.oracle"
+}

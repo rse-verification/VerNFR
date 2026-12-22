@@ -1,0 +1,2 @@
+COMMENT: Call-order regression tests.
+FILTER: sed -E -e 's/nfr-log.txt\.[0-9]+/nfr-log.txt.<pid>/g'

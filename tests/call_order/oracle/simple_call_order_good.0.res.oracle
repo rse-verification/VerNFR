@@ -1,0 +1,6 @@
+[kernel] Parsing simple_call_order_good.c (with preprocessing)
+[nfr] Parsed ispec successfully!
+[nfr] Running whiteListFunCallsChecker
+[nfr] Running externalCallOrderChecker
+[nfr] Running WP internally on 2 generated call-order harness(es); WP output is logged to nfr-log.txt.<pid>
+[nfr] Call-order WP proved 2/2 call-order check(s)

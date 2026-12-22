@@ -1,6 +1,6 @@
 /* run.config
    DEPS: sensors.h warnings.h utils.h tmon.h rtdb.h tmon.is
-   STDOPT: +"-nfr-ispec" +"tmon.is" +"-nfr-check-calls" +"-nfr-fun-ptrs" +"-nfr-no-fun-defs" +"-nfr-all-entries-defined" +"-nfr-only-entries" +"-nfr-static-vars" +"-nfr-proper-init" +"-nfr-check-ptr-literals" +"-nfr-typedefs" +"-wp" +"-wp-rte"
+   STDOPT: +"-nfr-ispec" +"tmon.is" +"-nfr-check-calls" +"-nfr-fun-ptrs" +"-nfr-no-fun-defs" +"-nfr-all-entries-defined" +"-nfr-only-entries" +"-nfr-static-vars" +"-nfr-proper-init" +"-nfr-check-ptr-literals" +"-nfr-typedefs" +"-then" +"-no-vernfr" +"-wp" +"-wp-rte"
 */
 
 //Dont check "all entries declared" or "no function defs in h-file", since they are in the h-file"
