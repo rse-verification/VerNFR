@@ -82,6 +82,9 @@ the conservative function-pointer approximation can report infeasible cycles.
 When a cycle is found, VerNFR reports an error and skips call-order analysis.
 This check runs WP internally, so provers must be configured with
 `why3 config detect`.
+WP and other API output is written to a process-specific log file, named
+`nfr-log.txt.<pid>` by default. A supplied `-nfr-logfile <path>` is used exactly
+as given, and output is appended to it.
 
 ### ACSL whitelist
 

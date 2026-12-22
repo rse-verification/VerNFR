@@ -45,11 +45,10 @@ let run () =
         Some(ispec))
     in
 
-    let log_file = NfrLogFile.get () in
-    (* Ptests can run separate Frama-C processes in parallel from the same
-       working directory. Avoid a check-then-remove race on the shared log. *)
-    (try Unix.unlink log_file with
-    | Unix.Unix_error (Unix.ENOENT, _, _) -> ());
+    (* The default log is process-specific and safe to truncate. A user-supplied
+       path is used as-is and left intact; redirected output appends to it. *)
+    if not (NfrLogFile.is_set ()) then
+      Utils.clear_log_file (NfrLogFile.get ());
 
     (* Check which analyses to run *)
     (if CheckStatic.get () || CheckAll.get () then   

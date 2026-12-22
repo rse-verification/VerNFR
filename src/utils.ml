@@ -157,3 +157,11 @@ let exec_with_redirected_stdout ?(announce=true) log_file f =
       close fd_stdout_copy
     )
     f
+
+let clear_log_file log_file =
+  let fd_log =
+    Unix.openfile log_file
+      [Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC]
+      0o644
+  in
+  Unix.close fd_log
