@@ -1,0 +1,9 @@
+{
+  "dir": "tests/noACSL/result",
+  "info": "TEST #0 OF TEST FILE tests/noACSL/global_recursive.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    global_recursive.c -vernfr -nfr-no-acsl -keep-unused-functions=all -nfr-acsl-allow lemma,predicate,logic-function > \"global_recursive.0.res.log\" 2> \"global_recursive.0.err.log\"",
+  "out": "global_recursive.0.res.log",
+  "err": "global_recursive.0.err.log",
+  "oracle_out": "../oracle/global_recursive.0.res.oracle",
+  "oracle_err": "../oracle/global_recursive.0.err.oracle"
+}

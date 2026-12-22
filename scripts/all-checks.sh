@@ -73,3 +73,13 @@ echo "############################################"
 echo "Running data flow check..."
 ./data-flow-check.sh --folder "$FOLDER" --modname "$MODNAME" 
 echo "Data flow check completed successfully."
+echo "############################################"
+echo "############################################"
+echo "############################################"
+echo ""
+echo ""
+
+echo "############################################"
+echo "Running ACSL check..."
+./acsl-check.sh --folder "$FOLDER" --modname "$MODNAME" --allow-acsl all
+echo "ACSL check completed successfully."
