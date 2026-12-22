@@ -21,7 +21,11 @@ void foo(void);
  */
 void bar(void);
 
-int ready = 0;
+int foo_value(void);
+
+int bar_value(void);
+
+static int ready = 0;
 void h_init(void)
 {
   ready = 1;
@@ -34,7 +38,7 @@ void h_main(void)
     foo();
     /*@ ghost __nfr_foo_called = 1; */
   }
-  /*@ assert
+  /*@ check
         vernfr_call_order: nfr_call_order_foo_before_bar:
           __nfr_foo_called ≡ 1;
   */
@@ -42,8 +46,16 @@ void h_main(void)
   return;
 }
 
-void __nfr_call_order_harness_0(void)
+void __nfr_call_order_harness_h_init(void)
 {
+  __nfr_havoc_state();
+  h_init();
+  return;
+}
+
+void __nfr_call_order_harness_h_main(void)
+{
+  __nfr_havoc_state();
   h_init();
   __nfr_havoc_state();
   h_main();

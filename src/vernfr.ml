@@ -45,8 +45,10 @@ let run () =
         Some(ispec))
     in
 
-    let log_file = NfrLogFile.get () in
-    if Sys.file_exists log_file then Sys.remove log_file;
+    (* The default log is process-specific and safe to truncate. A user-supplied
+       path is used as-is and left intact; redirected output appends to it. *)
+    if not (NfrLogFile.is_set ()) then
+      Utils.clear_log_file (NfrLogFile.get ());
 
     (* Check which analyses to run *)
     (if CheckStatic.get () || CheckAll.get () then   

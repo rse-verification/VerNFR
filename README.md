@@ -76,6 +76,15 @@ See `frama-c -nfr-h` for more information on how to use VerNFR with Frama-C.
 
 See [External Call-Order Checks](CALL_ORDER_CHECKS.md) for the algorithm used
 by `-nfr-external-call-order` and examples of passing and failing checks.
+The call-order checker does not support recursive functions. Frama-C's call
+graph is used to detect direct, mutual, and possible indirect recursive cycles;
+the conservative function-pointer approximation can report infeasible cycles.
+When a cycle is found, VerNFR reports an error and skips call-order analysis.
+This check runs WP internally, so provers must be configured with
+`why3 config detect`.
+WP and other API output is written to a process-specific log file, named
+`nfr-log.txt.<pid>` by default. A supplied `-nfr-logfile <path>` is used exactly
+as given, and output is appended to it.
 
 ### ACSL whitelist
 

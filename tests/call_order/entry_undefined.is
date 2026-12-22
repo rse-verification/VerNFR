@@ -1,0 +1,8 @@
+module m1 {
+  entry_functions: {
+    void declared_only(void), void missing(void), void defined(void)
+  }
+  entry_order: { }
+  external_calls: { extern_defs.h: { void foo(void), void bar(void) } }
+  external_call_order: { foo < bar }
+}

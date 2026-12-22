@@ -1,9 +1,13 @@
 {
   "dir": "tests/call_order/result",
   "info": "TEST #0 OF TEST FILE tests/call_order/call_order_ok.c",
-  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.log\" 2> \"call_order_ok.0.err.log\"",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    call_order_ok.c  -vernfr -nfr-ispec call_order.is -nfr-check-calls -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"call_order_ok.0.res.unfiltered-log\" 2> \"call_order_ok.0.err.unfiltered-log\"",
   "out": "call_order_ok.0.res.log",
   "err": "call_order_ok.0.err.log",
+  "tmpout": "call_order_ok.0.res.unfiltered-log",
+  "tmperr": "call_order_ok.0.err.unfiltered-log",
+  "sedout": "cat call_order_ok.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.0.res.log\"",
+  "sederr": "cat call_order_ok.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"call_order_ok.0.err.log\"",
   "oracle_out": "../oracle/call_order_ok.0.res.oracle",
   "oracle_err": "../oracle/call_order_ok.0.err.oracle"
 }

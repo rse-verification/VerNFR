@@ -1,0 +1,13 @@
+{
+  "dir": "tests/call_order/result",
+  "info": "TEST #0 OF TEST FILE tests/call_order/entry_params.c",
+  "cmd": "frama-c -check -no-autoload-plugins -load-plugin=vernfr,wp    entry_params.c  -vernfr -nfr-ispec entry_params.is -nfr-external-call-order -keep-unused-functions all -keep-unused-types > \"entry_params.0.res.unfiltered-log\" 2> \"entry_params.0.err.unfiltered-log\"",
+  "out": "entry_params.0.res.log",
+  "err": "entry_params.0.err.log",
+  "tmpout": "entry_params.0.res.unfiltered-log",
+  "tmperr": "entry_params.0.err.unfiltered-log",
+  "sedout": "cat entry_params.0.res.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.0.res.log\"",
+  "sederr": "cat entry_params.0.err.unfiltered-log | sed -E -e 's/nfr-log.txt\\.[0-9]+/nfr-log.txt.<pid>/g' > \"entry_params.0.err.log\"",
+  "oracle_out": "../oracle/entry_params.0.res.oracle",
+  "oracle_err": "../oracle/entry_params.0.err.oracle"
+}

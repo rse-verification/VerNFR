@@ -1,0 +1,10 @@
+module m1 {
+  entry_functions: { void step(void) }
+  entry_order: { }
+  external_calls: {
+    extern_defs.h: {
+      void foo(void), void bar(void), int foo_value(void), int bar_value(void)
+    }
+  }
+  external_call_order: { foo < bar, foo_value < bar_value }
+}
